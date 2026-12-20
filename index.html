@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Malmö Food Trip</title>
+<meta name="claude:search" content="A phone app for planning lunches and dinners on a trip to Malmö and southern Sweden. Set the trip dates, how many lunches and dinners, and a budget per meal; log what each meal cost and how much a dining partner owes. Includes a guide to the best restaurants in Malmö, Lund and nearby towns, each with its menu and prices, and a calculator to add up dishes before going. Like a travel budget tracker crossed with a restaurant guide.">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Malmö food">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c2344">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7f8fc,#0e1120);--ink:light-dark(#1a1d2e,#eef0f8);--mut:light-dark(#5b6074,#a9aec4);
+--card:light-dark(#ffffff,#171b31);--soft:light-dark(#edf0f7,#21263e);--line:light-dark(#dde1eb,#2e3451);
+--red:#c21f30;--yel:#f2c46b;--night:#1c2344;--night2:#454170;--over:light-dark(#c21f30,#ff8a95)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;font-weight:600}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
+textarea{min-height:70px;resize:vertical}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left))}
+.btn{min-height:44px;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--red);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.yel{background:var(--yel);color:#1f1114}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:14px}
+.btn:disabled{opacity:.5}
+
+/* header */
+header{position:relative;overflow:hidden;color:#fff;padding:calc(18px + env(safe-area-inset-top)) 0 30px;background:linear-gradient(180deg,var(--night),var(--night2))}
+header .wrap{position:relative}
+.snow{position:relative;overflow:hidden}
+.snow::before{content:'';position:absolute;left:0;right:0;top:-240px;height:calc(100% + 240px);pointer-events:none;opacity:.75;
+ background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,transparent 51%),radial-gradient(3px 3px at 90px 140px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 160px 60px,#fff 50%,transparent 51%),radial-gradient(2.5px 2.5px at 60px 200px,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 130px 210px,#fff 50%,transparent 51%),radial-gradient(2px 2px at 200px 110px,#fff 50%,transparent 51%);
+ background-size:240px 240px;animation:snow 14s linear infinite}
+@keyframes snow{to{transform:translateY(240px)}}
+header::after{content:'';position:absolute;left:0;right:0;bottom:4px;height:16px;pointer-events:none;
+ background:radial-gradient(circle at 12px 10px,var(--yel) 0 4px,rgba(242,196,107,.35) 5px,transparent 8px) 0 0/26px 16px repeat-x,linear-gradient(transparent 0 5px,rgba(255,255,255,.35) 5px 6px,transparent 6px)}
+header .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:24px;font-weight:700}
+.script{font-family:'Dancing Script',cursive;font-weight:700;color:var(--yel);font-size:24px;line-height:1.1;margin:2px 0 0}
+#who{font-size:14px;opacity:.9}
+.lbl{margin:18px 0 0;font-size:14px;opacity:.9}
+.big{font-family:Fraunces,Georgia,serif;font-size:clamp(40px,12vw,56px);font-weight:700;line-height:1.05;margin:2px 0 4px}
+.of{margin:0;font-size:15px;opacity:.92}
+.bar{height:10px;border-radius:99px;background:rgba(255,255,255,.25);margin:12px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .4s}
+.bar i.over{background:var(--yel)}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0}
+.stats div{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 14px}
+.stats dt{font-size:13px;opacity:.9}.stats dd{margin:0;font-weight:700;font-size:20px}
+.stats .owe{background:var(--yel);color:#1f1114}
+.sync{font-size:13px;color:var(--mut);padding-block:10px 0}
+.sync.warn{color:var(--over);font-weight:600}
+
+/* sections */
+main section{padding-top:18px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head h2{font-size:28px}
+.day{margin:20px 0 8px;font-size:14px;font-weight:700;color:var(--mut)}
+.day.today{color:var(--red)}
+.meal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;cursor:pointer}
+.meal:hover{border-color:var(--red)}
+.mtop{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--soft);color:var(--ink)}
+.chip.dinner{background:var(--red);color:#fff}
+.chip.lunch{background:var(--yel);color:#1f1114}
+.chip.ok{background:transparent;border:1px solid var(--line);color:var(--mut)}
+.mname{font-weight:700;font-size:17px;grid-column:1}
+.mname.empty{color:var(--mut);font-weight:500;font-style:italic}
+.mmeta{font-size:14px;color:var(--mut);grid-column:1}
+.mright{grid-column:2;grid-row:1/span 3;text-align:end;align-self:center;font-weight:700}
+.mright small{display:block;font-weight:500;font-size:13px;color:var(--mut)}
+.mright small.over{color:var(--over);font-weight:700}
+.mama{grid-column:1/-1;font-size:14px;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.mama b.paid{color:var(--mut);font-weight:500;text-decoration:line-through}
+.empty-state{background:var(--soft);border-radius:18px;padding:22px;margin-top:8px}
+.empty-state p{margin:6px 0 14px}
+.settle{background:var(--soft);border-radius:18px;padding:18px;margin-top:24px}
+.settle h3{font-size:22px;margin-bottom:6px}
+.settle ul{margin:8px 0 12px;padding-left:18px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mut)}
+
+/* places */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.filters button{flex:none;min-height:38px;border-radius:99px;border:1px solid var(--line);background:var(--card);padding:6px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.place{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.ptop{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.place h3{font-size:22px}
+.lvl{font-weight:700;color:var(--red);white-space:nowrap;font-size:14px}
+.lvl span{color:var(--line)}
+.where{margin:4px 0 8px;font-size:14px;color:var(--mut)}
+.accs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.acc{font-size:12px;font-weight:700;border-radius:6px;padding:3px 8px;background:var(--yel);color:#1f1114}
+.acc.alt{background:var(--soft);color:var(--ink)}
+.place p{margin:6px 0}
+.cost{font-weight:600}
+.tip{font-size:14px;color:var(--mut)}
+.inplan{font-size:14px;font-weight:600;color:var(--red)}
+.place a{color:var(--red);font-weight:600;min-height:44px;display:inline-flex;align-items:center;padding-inline:4px}
+.src{font-size:13px;color:var(--mut);margin:18px 0}
+
+/* setup */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
+.grid .full{grid-column:1/-1}
+label{display:block;font-size:14px;font-weight:600}
+label input,label select,label textarea{margin-top:4px;font-weight:400}
+.hint{font-size:13px;color:var(--mut);font-weight:400}
+.msg{min-height:22px;font-size:14px;font-weight:600;color:var(--red);margin:10px 0}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.box{background:var(--soft);border-radius:18px;padding:18px;margin-bottom:16px}
+.box h3{font-size:20px;margin-bottom:10px}
+claude-share{--claude-color:#fff;--claude-background:var(--red);--claude-radius:999px;--claude-height:48px;--claude-font-family:Inter,system-ui,sans-serif}
+
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{background:none;border:0;min-height:60px;font-size:13px;font-weight:600;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--red)}
+
+/* dialog */
+dialog{border:0;border-radius:22px 22px 0 0;padding:0;width:100%;max-width:640px;margin:auto auto 0;max-height:92vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(20,6,10,.55)}
+@media(min-width:700px){dialog{border-radius:22px;margin:auto}}
+.dh{position:sticky;top:0;background:var(--night);color:#fff;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;z-index:1}
+.dh h2{font-size:22px}
+.dh button{background:none;border:0;color:#fff;font-size:15px;font-weight:600;min-height:44px;cursor:pointer}
+.db{padding:16px 18px calc(18px + env(safe-area-inset-bottom))}
+.db fieldset{border:0;border-top:1px solid var(--line);padding:14px 0 4px;margin:14px 0 0}
+.db legend{font-family:Fraunces,Georgia,serif;font-size:18px;font-weight:600;padding:0 6px 0 0}
+.inl{display:flex;gap:8px;align-items:end}
+.inl label{flex:1}
+.diff{font-size:14px;font-weight:600;margin:6px 0 0;min-height:20px}
+.diff.over{color:var(--over)}
+.foot{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+#m-del.armed{background:var(--over);color:#fff;border-color:var(--over)}
+/* detail */
+#pd{max-width:720px;height:100%;max-height:100vh;border-radius:0;margin:0 auto}
+@media(min-width:700px){#pd{height:92vh;border-radius:22px;margin:auto}}
+.lead{font-size:17px;margin:10px 0 14px}
+.facts{display:grid;gap:8px;margin:0 0 14px}
+.facts div{background:var(--soft);border-radius:12px;padding:10px 14px}
+.facts dt{font-size:13px;color:var(--mut);font-weight:600}.facts dd{margin:0}
+#pd h3{font-size:20px;margin:22px 0 8px}
+.dishes{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.dishes li{background:var(--soft);border-radius:99px;padding:5px 12px;font-size:14px}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.item b{display:block;font-weight:600}.item small{color:var(--mut);font-size:13px}
+.ip{font-weight:700;white-space:nowrap}
+.step{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:99px}
+.step button{width:40px;height:40px;border:0;background:none;font-size:20px;font-weight:700;cursor:pointer;color:var(--red);border-radius:99px}
+.step output{min-width:22px;text-align:center;font-weight:700}
+.item.on{background:linear-gradient(90deg,var(--soft),transparent)}
+.addrow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.addrow select{grid-column:1/3}
+.calc{background:linear-gradient(160deg,var(--night),var(--night2));color:#fff;border-radius:18px;padding:16px 18px;margin-top:18px}
+.calc .ln{display:flex;justify-content:space-between;gap:10px;font-size:15px;padding:2px 0}
+.calc .ln select{width:auto;min-height:36px;padding:4px 8px;background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.calc .tot{font-family:Fraunces,Georgia,serif;font-size:36px;font-weight:700;line-height:1.1;margin-top:8px}
+.calc .half{background:var(--yel);color:#1f1114;border-radius:10px;padding:6px 10px;display:inline-block;font-weight:700;margin-top:8px;font-size:15px}
+.use{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:12px}
+.linkb{background:none;border:0;color:var(--red);font-weight:600;padding:8px 0;min-height:40px;cursor:pointer;text-align:start}
+.est{font-size:14px;font-weight:700;background:var(--yel);color:#1f1114;border-radius:8px;padding:4px 10px;display:inline-block}
+.conf{font-size:13px;color:var(--mut)}
+.call{display:inline-flex;align-items:center;gap:8px;text-decoration:none;background:var(--pine,#1f6b46);color:#fff!important;border-radius:999px;padding:10px 18px;font-weight:700;min-height:48px;font-size:17px}
+.call svg{width:20px;height:20px}
+.call.mail{background:var(--night)}
+.book{background:var(--soft);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.book h4{margin:0 0 8px;font-size:15px;color:var(--mut)}
+.book .num{font-size:22px;font-weight:700;margin:8px 0 2px;letter-spacing:.01em}
+.book small{display:block;color:var(--mut);font-size:14px}
+/* splash and guide */
+#splash{position:fixed;inset:0;z-index:50;background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;transition:opacity .6s}
+.sp-photo{position:absolute;inset:0;background:url(photo.jpg) center 12%/cover no-repeat}
+.sp-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,35,68,0) 40%,rgba(28,35,68,.88) 72%,#1c2344)}
+#splash.out{opacity:0;pointer-events:none}
+.sp-in{position:relative;padding:20px 20px calc(48px + env(safe-area-inset-bottom))}
+.sp-in svg{width:96px;height:96px;filter:drop-shadow(0 12px 30px rgba(0,0,0,.4));animation:pop .8s ease-out}
+.sp-in h1{font-size:clamp(30px,9vw,42px);margin-top:14px;white-space:nowrap}.sp-script{font-size:34px;margin-top:6px}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#guide{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto}
+#guide[hidden]{display:none}
+.g-top{background:linear-gradient(180deg,var(--night),var(--night2));color:#fff;min-height:32vh;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 16px 20px;flex:none}
+#g-art{position:relative}
+.g-top.photo{background:linear-gradient(180deg,rgba(28,35,68,0) 55%,rgba(28,35,68,.75)),url(photo.jpg) center 14%/cover no-repeat;min-height:50vh;place-items:end center}
+.g-top.photo #g-art svg{width:84px}#g-art svg{width:min(56vw,210px);height:auto;display:block}
+.g-body{padding:22px 22px 8px;max-width:640px;margin:0 auto;width:100%;flex:1}
+.g-step{color:var(--red);font-weight:700;margin:0 0 6px;font-size:17px}
+#g-title{font-size:32px;margin-bottom:14px}
+#g-text{font-size:20px;line-height:1.5}#g-text p{margin:0 0 14px}#g-text ol{padding-left:26px;margin:0 0 14px}#g-text li{margin-bottom:12px;padding-left:4px}
+.g-nav{padding:10px 22px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%;flex:none}
+.g-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
+.big2{min-height:60px;font-size:20px;border-radius:18px}
+.dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.dots i{width:10px;height:10px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--red);width:28px}
+#g-skip{display:block;margin:6px auto 0;font-size:17px;color:var(--mut)}
+.key{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:1px 10px;font-weight:700;white-space:nowrap;vertical-align:middle}
+.key svg{width:22px;height:22px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true"><div class="sp-photo"></div><div class="sp-in"><svg viewBox="0 0 120 120" role="img" aria-label="Malmö food trip icon"><defs><linearGradient id="igr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2344"/><stop offset="1" stop-color="#4f4a7c"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#igr)"/><rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#f2c46b" stroke-width="3"/><g fill="#fff" opacity=".85"><circle cx="16" cy="20" r="1.6"/><circle cx="104" cy="12" r="1.4"/><circle cx="108" cy="58" r="1.8"/><circle cx="10" cy="64" r="1.3"/><circle cx="26" cy="106" r="1.5"/><circle cx="98" cy="104" r="1.3"/><circle cx="56" cy="10" r="1.2"/></g><circle cx="60" cy="70" r="28" fill="#fff"/><circle cx="60" cy="70" r="20" fill="none" stroke="#e3e6ef" stroke-width="2"/><path d="M16 50v12a4 4 0 0 0 8 0V50M20 50v12M20 66v30" stroke="#f2c46b" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M104 50c-5 4-6 10-6 18h6v28" stroke="#f2c46b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 46C42 28 56 18 72 20c10 2 16 8 18 16l-6 2c-3-5-8-7-12-4 4 3 7 8 8 12z" fill="#c21f30"/><circle cx="88" cy="37" r="6" fill="#fff"/><rect x="35" y="43" width="50" height="10" rx="5" fill="#fff"/></svg><h1>Malmö Food Trip</h1><p class="script sp-script">What’s the budget?</p></div></div>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="g-title" hidden>
+ <div class="g-top snow" id="g-top"><div id="g-art"></div></div>
+ <div class="g-body"><p class="g-step" id="g-step"></p><h2 id="g-title"></h2><div id="g-text"></div></div>
+ <div class="g-nav"><div class="dots" id="g-dots" aria-hidden="true"></div><div class="g-btns"><button class="btn ghost big2" id="g-back">Back</button><button class="btn big2" id="g-next">Next</button></div><button class="linkb" id="g-skip">Skip the guide</button></div>
+</div>
+<header class="snow">
+ <div class="wrap">
+  <div class="row"><div><h1>Malmö Food Trip</h1><p class="script">What’s the budget?</p></div><span id="who"></span></div>
+  <p class="lbl">Spent on meals so far</p>
+  <p class="big" id="spent">0 kr</p>
+  <p class="of" id="of">No meals planned yet</p>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <dl class="stats">
+   <div><dt id="diffL">Budget check</dt><dd id="diff">–</dd></div>
+   <div class="owe"><dt>Graça owes you</dt><dd id="owe">0 kr</dd></div>
+  </dl>
+ </div>
+</header>
+<p class="sync wrap" id="sync">Connecting…</p>
+
+<main class="wrap">
+ <section id="v-meals">
+  <div class="head"><h2>Your meals</h2><button class="btn sm" id="add">Add a meal</button></div>
+  <div id="list"></div>
+  <div class="settle" id="settle" hidden>
+   <h3>Settle up with Graça Araújo</h3>
+   <p class="note" id="settleSum"></p>
+   <ul id="settleList"></ul>
+   <div class="acts"><button class="btn yel sm" id="copySum">Copy summary</button><button class="btn ghost sm" id="allPaid">Mark all as paid back</button><span class="note" id="copied"></span></div>
+  </div>
+ </section>
+
+ <section id="v-places" hidden>
+  <div class="head"><h2>Where to eat</h2></div>
+  <p class="note" style="margin-top:-4px">Best tables in Malmö, Lund and nearby. Tap Menu and prices to see what each place serves and pre-calculate your bill. Prices on the cards are food per person.</p>
+  <div class="filters" id="filters"></div>
+  <div id="places"></div>
+  <p class="src" id="src"></p>
+ </section>
+
+ <section id="v-setup" hidden>
+  <div class="head"><h2>Trip setup</h2></div>
+  <div class="box">
+   <h3>Your trip</h3>
+   <div class="grid">
+    <label>Arrival date<input type="date" id="s-arrive"></label>
+    <label>Number of days<input type="number" id="s-days" min="1" max="60" inputmode="numeric"></label>
+    <label>Dinners out<input type="number" id="s-dinners" min="0" max="60" inputmode="numeric"></label>
+    <label>Lunches out<input type="number" id="s-lunches" min="0" max="60" inputmode="numeric"></label>
+    <label>Budget per dinner (kr)<input type="number" id="s-budD" min="0" step="50" inputmode="numeric"><span class="hint">For the whole bill</span></label>
+    <label>Budget per lunch (kr)<input type="number" id="s-budL" min="0" step="50" inputmode="numeric"><span class="hint">For the whole bill</span></label>
+   </div>
+   <p class="msg" id="s-msg" role="status"></p>
+   <div class="acts"><button class="btn" id="s-save">Save and build my meal plan</button></div>
+   <p class="note">This adds an empty lunch or dinner for each one you asked for, spread over your days. Meals you already have are kept. Then pick a restaurant for each.</p>
+  </div>
+  <div class="box" id="shareBox" hidden>
+   <h3>Share this app</h3>
+   <p class="note" style="font-size:15px;color:var(--ink)">Only the app’s owner sees this. Use it to invite people or make a link.</p>
+   <claude-share></claude-share>
+  </div>
+  <div class="box">
+   <h3>How it works</h3>
+   <button class="btn ghost" id="showGuide" style="margin-bottom:12px">Show the welcome guide again</button>
+   <p class="note" style="font-size:15px;color:var(--ink)">1. Set the trip above. 2. Open <b>Where to eat</b> and tap <b>Add to my plan</b>, or open a meal and choose a restaurant. 3. After each meal, open it and type what you paid. If Graça came, tick it and type what she owes you. The red banner keeps the totals.</p>
+  </div>
+ </section>
+</main>
+
+<nav aria-label="Sections">
+ <button data-tab="meals" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 4-3 8h3v10"/></svg>Meals</button>
+ <button data-tab="places"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Where to eat</button>
+ <button data-tab="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Trip setup</button>
+</nav>
+
+<dialog id="dlg" aria-labelledby="m-title">
+ <form id="mf" method="dialog">
+  <div class="dh"><button type="button" id="m-cancel">Cancel</button><h2 id="m-title">Meal</h2><button type="submit" id="m-save">Save</button></div>
+  <div class="db">
+   <div class="grid">
+    <label>Date<input type="date" id="m-date"></label>
+    <label>Meal<select id="m-type"><option value="dinner">Dinner</option><option value="lunch">Lunch</option></select></label>
+    <label class="full">Restaurant<select id="m-rid"></select></label>
+    <label class="full" id="m-placeL" hidden>Restaurant name<input type="text" id="m-place" placeholder="Where are you eating?" autocomplete="off"></label>
+    <label>Time<input type="time" id="m-time"></label>
+    <label class="check" style="align-self:end"><input type="checkbox" id="m-booked">Table booked</label>
+    <label class="full">Budget for this meal (kr)<input type="number" id="m-budget" min="0" step="50" inputmode="numeric"></label>
+    <div class="full" id="m-calc"></div>
+   </div>
+   <fieldset>
+    <legend>After the meal</legend>
+    <label>What you paid in total (kr)<input type="number" id="m-spent" min="0" inputmode="decimal" placeholder="Fill in after eating"></label>
+    <p class="diff" id="m-diff"></p>
+   </fieldset>
+   <fieldset>
+    <legend>Graça Araújo</legend>
+    <label class="check"><input type="checkbox" id="m-mama">Graça joined this meal</label>
+    <div id="m-mamaBox" hidden>
+     <div class="inl"><label>Graça owes you (kr)<input type="number" id="m-owes" min="0" inputmode="decimal"></label><button type="button" class="btn ghost sm" id="m-half" style="margin-bottom:4px">Half the bill</button></div>
+     <label class="check"><input type="checkbox" id="m-paid">Graça has paid me back</label>
+    </div>
+   </fieldset>
+   <fieldset>
+    <legend>Notes</legend>
+    <label>Dishes, wine, would you go back?<textarea id="m-notes"></textarea></label>
+   </fieldset>
+   <div class="foot"><button type="button" class="btn ghost sm" id="m-del">Delete meal</button><button type="submit" class="btn">Save meal</button></div>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="pd" aria-labelledby="pd-name">
+ <div class="dh"><button type="button" id="pd-back">‹ Back</button><h2 id="pd-name"></h2><span style="width:56px"></span></div>
+ <div class="db" id="pd-body"></div>
+</dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+/*RESTAURANTS*/
+const R=[
+{id:'vollmers',name:'Vollmers',town:'Malmö',group:'malmo',cuisine:'Modern Skåne tasting menu',dist:'Old Town, Tegelgårdsgatan 5',acc:['2 Michelin stars 2026','La Liste 90'],michelin:true,level:4,price:2995,meals:['dinner'],url:'https://vollmers.nu',tip:'Dinner Wed to Sat. Book at vollmers.nu; free cancellation up to 48 hours before.',note:'The top table in the region: the Vollmer brothers cook about 20 precise servings built on Skåne produce in a tiny Old Town house.'},
+{id:'lyran',name:'Lyran',town:'Malmö',group:'malmo',cuisine:'Vegetable-led set menu',dist:'Möllevången, 10 min from centre',acc:['White Guide Masters 2026','Michelin listed'],michelin:true,level:2,price:750,meals:['dinner'],url:'https://lyranmatbar.se',tip:'Tue to Sat, two seatings. Cancel 24 hours ahead or pay 700 kr each.',note:'Relaxed neighbourhood room with a daily-changing set menu and natural wines. Locals rate it among the city’s very best, and it is great value.'},
+{id:'bloom',name:'Bloom in the Park',town:'Malmö',group:'malmo',cuisine:'Surprise tasting menu',dist:'Pildammsparken',acc:['White Guide Very Fine','Michelin listed'],michelin:true,level:3,price:1095,meals:['dinner'],url:'https://www.bloominthepark.se',tip:'Friday and Saturday evenings need at least 5 courses; pre-order 5 to 7 courses.',note:'Glass pavilion by the lake. You pick the number of courses, the kitchen picks the dishes. Good for a special evening with Graça.'},
+{id:'vastergatan',name:'Västergatan',town:'Malmö',group:'malmo',cuisine:'Modern Swedish set menu',dist:'Old Town',acc:['Bib Gourmand 2026'],michelin:true,level:2,price:750,meals:['dinner'],url:'https://www.vastergatan.se',tip:'Tue to Sat from 17:00. Closed 22 to 27 Dec and 31 Dec to 2 Jan.',note:'Elegant seasonal cooking at a fair price in a handsome old-town room.'},
+{id:'mutantur',name:'Mutantur',town:'Malmö',group:'malmo',cuisine:'Creative sharing plates',dist:'Central Malmö',acc:['Bib Gourmand 2026'],michelin:true,level:2,price:750,meals:['dinner'],url:'https://restaurantmutantur.se',tip:'Weekdays only; closed 19 Dec to 5 Jan. Only 17:00 and 17:30 can be booked.',note:'Small, lively and full of flavour: lobster toast, oysters, Tournedos Rossini. A favourite of Malmö’s chefs.'},
+{id:'ruths',name:'Ruths',town:'Malmö',group:'malmo',cuisine:'French and Mediterranean bistro',dist:'Mäster Johansgatan, near Lilla Torg',acc:['Bib Gourmand 2026 (new)'],michelin:true,level:2,price:600,meals:['lunch','dinner'],url:'https://ruthsmalmo.se',tip:'Open from breakfast to late. Closed from New Year until 5 Jan.',note:'From the team behind the old Bastard: charcuterie, onion soup, porchetta and natural wine on tap in a buzzing room.'},
+{id:'namu',name:'Namu',town:'Malmö',group:'malmo',cuisine:'Korean with Skåne produce',dist:'Landbygatan, central Malmö',acc:['Bib Gourmand 2026','White Guide Fine'],michelin:true,level:2,price:650,meals:['lunch','dinner'],url:'https://www.namu.nu',tip:'Lunch Tue to Fri, dinner Tue to Sat. A good lighter day between big dinners.',note:'MasterChef winner Jennie Walldén’s bright, fun Korean cooking. Different from everything else on this list.'},
+{id:'aster',name:'Aster',town:'Malmö',group:'malmo',cuisine:'Wood-fired, seasonal',dist:'Varvsstaden, by the harbour',acc:['Time Out top pick','Michelin listed'],michelin:true,level:2,price:700,meals:['dinner'],url:'https://www.astermalmo.se',tip:'Closed Sun and Mon. Saturday brunch from 11:30.',note:'Time Out’s number one in Malmö: everything cooked over a huge wood-fired oven, with a menu that changes daily.'},
+{id:'marvin',name:'Marvin',town:'Malmö',group:'malmo',cuisine:'British pub, pies',dist:'Erik Dahlbergsgatan 7',acc:['Time Out recommended'],michelin:false,level:1,price:300,meals:['lunch','dinner'],url:'https://www.marvinofmalmo.com',tip:'Closed Mondays. Order the steak and ale pie.',note:'A cosy British pub with proper pies and sticky toffee pudding. A relaxed night off from tasting menus.'},
+{id:'matdestillat',name:'Mat & Destillat',town:'Lund',group:'lund',cuisine:'Modern Nordic and cocktails',dist:'Lund centre, 12 min by train',acc:['White Guide (bar) Very Fine 2026'],michelin:false,level:2,price:725,meals:['lunch','dinner'],url:'https://www.matochdestillat.se',tip:'Closed Sundays, 24 to 27 Dec and 1 Jan.',note:'Grown-up dining room in Lund: Kalix roe, red deer and duck, plus waistcoated bartenders.'},
+{id:'klostergatan',name:'Klostergatans Vin & Delikatess',town:'Lund',group:'lund',cuisine:'French-Swedish bistro and wine bar',dist:'Lund centre, 12 min by train',acc:[],michelin:false,level:2,price:795,meals:['lunch','dinner'],url:'https://klostergatan.se',tip:'Weekday lunch is a local ritual. Closed Sundays.',note:'White tablecloths, a huge European wine list, and luxury seafood like turbot, lobster and oysters.'},
+{id:'skissernas',name:'På Skissernas',town:'Lund',group:'lund',cuisine:'Seasonal Nordic lunch',dist:'Skissernas museum, Lund',acc:['Falstaff 85'],michelin:false,level:2,price:440,meals:['lunch'],url:'https://paskissernas.se',tip:'Closed Mondays. Daytime only until 28 January; evenings Thu to Sat after that.',note:'Lovely lunch inside a museum of artists’ sketches, voted Lund’s best lunch of 2026.'},
+{id:'malmstens',name:'Malmstens Fisk & Kök',town:'Lund',group:'lund',cuisine:'Fish and seafood',dist:'Lund market hall',acc:[],michelin:false,level:1,price:200,meals:['lunch'],url:'https://www.malmstensfisk.se',tip:'Lunch from 11:30; go before 12:30. Closed Sundays.',note:'Fishmonger with a kitchen: the famous fish soup, shrimp sandwiches and shellfish platters.'},
+{id:'vollmerska',name:'Vollmerska Gården',town:'Near Svedala',group:'out',cuisine:'Surprise farm dinner, one table',dist:'About 25 min by car from Malmö',acc:['From the Vollmers team'],michelin:false,level:4,price:3500,meals:['dinner'],url:'https://vollmerskagarden.se',tip:'Only 8 seats on selected dates; book early. Wine and coffee are included in the price.',note:'The Vollmer brothers cook at their own farm in a converted stable. A once-in-a-lifetime booking if you can get it.'},
+{id:'vyn',name:'Vyn (Daniel Berlin)',town:'Simrishamn',group:'out',cuisine:'Seasonal Österlen tasting menu',dist:'About 1 h 15 min by car',acc:['2 Michelin stars 2026','Skåne restaurant of the year'],michelin:true,level:4,price:4500,meals:['lunch','dinner'],url:'https://vynrestaurant.se',tip:'Bookings open on the 1st of each month for three months ahead. Stay overnight in their hotel.',note:'About 20 courses overlooking the Baltic. Many call it the best meal in Sweden.'},
+{id:'vynbar',name:'VYN Food & Wine Bar',town:'Simrishamn',group:'out',cuisine:'Wine bar with plates',dist:'About 1 h 15 min by car',acc:['Bib Gourmand 2026 (new)'],michelin:true,level:2,price:795,meals:['dinner'],url:'https://vynrestaurant.se/food-winebar/',tip:'Tue to Sat from 16:00. A cheaper way to taste the Vyn kitchen.',note:'Daniel Berlin’s relaxed sister spot: great wine, simpler plates, seasonal four-course menus.'}
+];
+const SOURCES='Sources: restaurant websites and menus (checked 20 December 2026), Michelin Guide Nordic Countries 2026, White Guide 2026, Time Out Malmö. Closed and left out: Kockeriet (closed June 2026) and JH Matbar in Ystad (moving to Malmö, May 2027). Prices change: check the restaurant’s site before booking.';
+/*MENUS*/
+const M={
+vollmers:{about:'The Vollmer brothers cook a creative, modern Nordic surprise menu built on Skåne produce, where texture and acidity lead and some dishes rework childhood memories. Seven or so tables in a small whitewashed house on a cobbled Old Town street, marked only by a tiny sign.',format:'One surprise tasting menu of about 20 servings, around 4 hours',hours:'Wed to Sat from 18:00; closed Sun to Tue',items:[{n:'Tasting menu, about 20 servings',p:2995,kind:'food',per:'person'},{n:'Wine pairing, with Champagne to start',p:2695,kind:'drink',per:'person'},{n:'Mixed pairing, wines and juices',p:2195,kind:'drink',per:'person'},{n:'Non-alcoholic juice pairing',p:1395,kind:'drink',per:'person'}],dishes:['Pork, cabbage and lingonberry, reimagined'],notes:'Free cancellation up to 48 hours before. Card only. Vegetarian or pescatarian menus if you tell them in advance. Phone +46 40 57 97 50 (weekdays 10 to 16).',conf:'Prices from the official menu at vollmers.nu, December 2026.'},
+vollmerska:{about:'The Vollmer brothers’ home restaurant, in a converted stable on their farm outside Svedala, about 20 to 30 minutes from Malmö. One shared table, no fixed menu: it follows the season, their garden and nearby farms.',format:'One surprise dinner at a shared table for 8; welcome drink, wine and coffee all included',hours:'Selected dates only, roughly every other weekend',items:[{n:'Dinner with welcome drink, wines and coffee',p:3500,kind:'food',per:'person'}],dishes:[],notes:'No dietary changes: everyone eats the same menu. Late cancellation or no-show costs 1 000 kr per guest. They can collect you from Svedala station if you ask a few days ahead; a taxi from Malmö is about 400 kr each way. Phone 0736 785 038.',conf:'Price from the official booking page at vollmerskagarden.se, December 2026. Drinks are already included.'},
+vyn:{about:'Daniel Berlin’s two-star restaurant in a converted farmhouse on an Österlen hillside, with a garden running down to the Baltic. Delicate, precise cooking that follows the seasons. Fifteen hotel rooms next door make it an overnight trip.',format:'One seasonal tasting menu of about 20 courses',hours:'Dinner Wed to Fri from 18:00; lunch Sat from 12:30; closed Sun to Tue',items:[{n:'Tasting menu',p:4500,kind:'food',per:'person'},{n:'Wine pairing',p:2800,kind:'drink',per:'person'},{n:'Prestige wine pairing',p:4800,kind:'drink',per:'person'},{n:'Non-alcoholic pairing',p:1800,kind:'drink',per:'person'}],dishes:['Shrimps with sea urchin roe, horseradish cream and yellow plum'],notes:'Bookings open on the 1st of each month for three months ahead, so January dates may already be gone. Cancelling within 7 days costs the full 4 500 kr per person. Dinner and room packages on their site.',conf:'Prices from the official site vynrestaurant.se, December 2026.'},
+vynbar:{about:'Vyn’s relaxed wine bar uses the same produce as the main restaurant in simpler dishes: small, medium and large plates, or a seasonal four-course menu with matching wine or juice.',format:'À la carte plates, or a seasonal 4-course set menu',hours:'Tue to Sat from 16:00',items:[{n:'Skrei cod menu, 4 courses (28 Jan to 20 Feb)',p:795,kind:'food',per:'person'},{n:'Truffle menu, 4 courses (23 Feb to 20 Mar)',p:795,kind:'food',per:'person'},{n:'Wine pairing for the set menu',p:595,kind:'drink',per:'person'},{n:'Juice pairing for the set menu',p:385,kind:'drink',per:'person'}],dishes:['Lamb terrine with pistachio and blueberry','Seafood casserole with aioli'],notes:'Between 20 December and 27 January there is no set menu, only à la carte. À la carte prices are not published: add dishes yourself from the menu on the night.',conf:'Set-menu prices from vynrestaurant.se, December 2026. À la carte prices not published.'},
+lyran:{about:'A small, relaxed food bar in Möllevången. Vegetable-led tasting menus with a little seafood and meat, changing daily, putting a modern spin on Swedish classics. Known for natural wine and some of the best value of any Michelin-listed place in Malmö.',format:'Set menu of 7 to 8 servings, 2.5-hour seating',hours:'Tue to Sat, seatings around 17:00 and 20:00',items:[{n:'Tasting menu (mixed, fish or vegetarian)',p:750,kind:'food',per:'person'},{n:'Wine pairing, 5 wines',p:700,kind:'drink',per:'person'},{n:'Wine pairing with Champagne',p:800,kind:'drink',per:'person'},{n:'Non-alcoholic pairing',p:350,kind:'drink',per:'person'}],dishes:['Scallops with blood orange','Baked beets with goat’s cheese cream','Potatoes in butter'],notes:'Cancel at least 24 hours ahead or pay 700 kr per person. Card only. Book at lyranmatbar.se or booking@lyranmatbar.se.',conf:'Prices from the official menu at lyranmatbar.se, December 2026. Dishes change daily.'},
+bloom:{about:'Creative modern cooking in a glass pavilion in Pildammsparken. You choose how many courses you want; the dishes and the wines are a surprise. Elegant, smart casual, Michelin listed.',format:'Surprise menu of 2 to 7 courses (at least 5 on Friday and Saturday evenings)',hours:'Mon to Fri 17 to 22, Sat 18 to 23, Sun 12 to 16',items:[{n:'Surprise menu, 3 courses',p:895,kind:'food',per:'person'},{n:'Surprise menu, 4 courses',p:995,kind:'food',per:'person'},{n:'Surprise menu, 5 courses',p:1095,kind:'food',per:'person'},{n:'Surprise menu, 6 courses',p:1295,kind:'food',per:'person'},{n:'Surprise menu, 7 courses',p:1495,kind:'food',per:'person'},{n:'Wine pairing, 3 courses',p:795,kind:'drink',per:'person'},{n:'Wine pairing, 4 courses',p:895,kind:'drink',per:'person'},{n:'Wine pairing, 5 courses',p:995,kind:'drink',per:'person'},{n:'Wine pairing, 6 courses',p:1095,kind:'drink',per:'person'},{n:'Wine pairing, 7 courses',p:1195,kind:'drink',per:'person'},{n:'Pre-theatre, 2 courses (from 17:00)',p:395,kind:'food',per:'person'}],dishes:[],notes:'Menus of 5 to 7 courses must be pre-ordered. Tell them about allergies in advance. Smart casual. Phone +46 40 793 63.',conf:'Prices from the official site bloominthepark.se, December 2026. The dishes are a surprise, so none are listed.'},
+vastergatan:{about:'A small neighbourhood bistro in the Old Town with a Michelin Bib Gourmand. One seasonal Nordic set menu that changes about a dish a month, with sourdough and freshly churned butter.',format:'Set evening menu of 4 courses plus bread, with wine or juice pairing',hours:'Tue to Sat from 17:00; dinner only. Closed 22 to 27 Dec and 31 Dec to 2 Jan',items:[{n:'Set evening menu',p:750,kind:'food',per:'person'},{n:'Wine pairing, 4 glasses',p:600,kind:'drink',per:'person'},{n:'Juice pairing, 4 glasses',p:330,kind:'drink',per:'person'},{n:'Gordal olives',p:75,kind:'food',per:'dish'},{n:'Butter-fried toast, comté and winter truffle',p:130,kind:'food',per:'dish'},{n:'Three cheeses with gooseberry marmalade',p:150,kind:'food',per:'dish'}],dishes:['Saithe, cucumber, wasabi, dill','Matjes herring croquette with kale','Duck, Jerusalem artichoke, pear, blackcurrant'],notes:'Phone 040 79 313.',conf:'Prices from the official site vastergatan.se. The menu there is undated, so prices may have changed a little.'},
+mutantur:{about:'A lively, creative Bib Gourmand bistro. A long, changing list of small and large plates to share that mix Scandinavian produce with Asian and French touches, from grilled skewers and oysters to caviar and a classic Tournedos Rossini.',format:'À la carte plates to share, about 20 dishes; 3 to 4 plates per person',hours:'Mon to Fri from 17:00; closed weekends. Closed 19 Dec to 5 Jan',items:[{n:'Grilled bread with cultured butter',p:55,kind:'food',per:'dish'},{n:'Gillardeau oyster, shiso',p:70,kind:'food',per:'dish'},{n:'Octopus skewers, garlic mayo (2)',p:130,kind:'food',per:'dish'},{n:'Lobster toast, black garlic and yuzu (2)',p:190,kind:'food',per:'dish'},{n:'Fries with lobster hollandaise',p:150,kind:'food',per:'dish'},{n:'Trout crudo, miso, brown butter',p:210,kind:'food',per:'dish'},{n:'Beef tartare with baked yolk',p:265,kind:'food',per:'dish'},{n:'Gnocchi, chanterelles, truffle',p:265,kind:'food',per:'dish'},{n:'Grilled monkfish, morels, mussel sauce',p:395,kind:'food',per:'dish'},{n:'Tournedos Rossini',p:595,kind:'food',per:'dish'},{n:'Milk bread with Kalix roe',p:345,kind:'food',per:'dish'},{n:'Caviar and ice-cold vodka',p:200,kind:'food',per:'dish'},{n:'Warm chocolate mousse, pistachio sorbet',p:175,kind:'food',per:'dish'}],dishes:['Beef tartare with baked egg yolk','Lobster toast','Tournedos Rossini'],notes:'Only the 17:00 and 17:30 tables can be booked; later it is walk-in with a waiting list. Card only. Drink prices not published.',conf:'Prices from the official menu at restaurantmutantur.se, December 2026.'},
+ruths:{about:'An all-day restaurant, bar, deli and bakery from the team behind the old Bastard, with a Bib Gourmand. Rustic French and Mediterranean dishes, charcuterie and natural wines, many on tap.',format:'À la carte breakfast, lunch and dinner',hours:'Mon to Sat from 07:30 or 08:00; lunch 12 to 14:30, dinner from 17:00. Closed from New Year until 5 Jan',items:[{n:'Bayonne ham',p:145,kind:'food',per:'dish'},{n:'Smoked salmon rillette, grilled bread',p:165,kind:'food',per:'dish'},{n:'Grilled ox tongue',p:185,kind:'food',per:'dish'},{n:'Gratinated onion soup',p:225,kind:'food',per:'dish'},{n:'Beef tartare, pistachio, olives',p:265,kind:'food',per:'dish'},{n:'Portuguese mussels for two',p:265,kind:'food',per:'dish'},{n:'Porchetta with lentils',p:325,kind:'food',per:'dish'},{n:'Cod, fennel, saffron chickpeas',p:325,kind:'food',per:'dish'},{n:'Sticky toffee sundae',p:125,kind:'food',per:'dish'},{n:'Lunch: raclette with potatoes',p:185,kind:'food',per:'dish'},{n:'Lunch: rainbow trout with leek',p:295,kind:'food',per:'dish'}],dishes:['Beef tartare with pistachio','Gratinated onion soup','Porchetta','Turkish eggs at breakfast'],notes:'Phone +46 40 12 13 18. Wine prices not published per glass.',conf:'Prices from the official winter menu at ruthsmalmo.se, December 2026.'},
+namu:{about:'Fun, energetic Korean food made with Skåne produce, from MasterChef winner Jennie Walldén: charcoal-grilled bulgogi, crispy pork belly wrapped in lettuce, bao and kimchi. Most dishes are for sharing, or take a set menu for the table.',format:'Sharing dishes (3 to 4 per person) or set menus for the whole table',hours:'Lunch Tue to Fri 11:30 to 13:30; dinner Tue to Sat from 17:00. Closed Sun and Mon',items:[{n:'The Journey set menu',p:560,kind:'food',per:'person'},{n:'The Expedition set menu',p:860,kind:'food',per:'person'},{n:'Wine pairing, Journey',p:515,kind:'drink',per:'person'},{n:'Wine pairing, Expedition',p:775,kind:'drink',per:'person'},{n:'Beef tartare, yukhwe',p:210,kind:'food',per:'dish'},{n:'Raw scallop, fermented peach',p:210,kind:'food',per:'dish'},{n:'Dumplings in duck and pork broth',p:185,kind:'food',per:'dish'},{n:'Charcoal-grilled brisket bulgogi',p:230,kind:'food',per:'dish'},{n:'Pork belly bao buns',p:180,kind:'food',per:'dish'},{n:'Crispy pork belly with rice and sides',p:379,kind:'food',per:'dish'},{n:'Wagyu A5, 200 g',p:1599,kind:'food',per:'dish'},{n:'Cocktail of the day',p:185,kind:'drink',per:'glass'},{n:'Lunch: bibimbap',p:159,kind:'food',per:'dish'},{n:'Lunch: ramyun',p:199,kind:'food',per:'dish'}],dishes:['Crispy pork belly lettuce wraps','Bulgogi over charcoal','Dumplings'],notes:'Set menus are ordered by the whole table. Lunch includes water, coffee and tea. Card only. Phone 040 12 14 90.',conf:'Prices from the official menu at namu.nu, December 2026.'},
+aster:{about:'A restaurant and bar in a 1917 building in the Varvsstaden harbour area, built around a wood-fired oven and open grill. A short, rustic menu of snacks, sharing plates and grilled mains that changes daily, with strong natural wines and cocktails.',format:'À la carte snacks, plates to share and wood-fired mains',hours:'Tue to Thu 17 to 23, Fri from 16, Sat from 11:30 with brunch. Closed Sun and Mon',items:[{n:'Focaccia with olive oil',p:50,kind:'food',per:'dish'},{n:'Wood-fired ricotta, honey, herbs',p:155,kind:'food',per:'dish'},{n:'Pork neck skewer, sumac yoghurt',p:150,kind:'food',per:'dish'},{n:'Hamachi crudo, leche de tigre',p:195,kind:'food',per:'dish'},{n:'Beef tartare, almond butter, chili oil',p:195,kind:'food',per:'dish'},{n:'Vol-au-vent, mushrooms, chestnut',p:345,kind:'food',per:'dish'},{n:'Grilled monkfish, cauliflower, mussels',p:405,kind:'food',per:'dish'},{n:'Grilled reindeer with jus',p:425,kind:'food',per:'dish'},{n:'Potatoes with dashi',p:85,kind:'food',per:'dish'},{n:'Plum pie for two',p:235,kind:'food',per:'dish'},{n:'Cheese plate',p:175,kind:'food',per:'dish'}],dishes:['Wood-fired ricotta with honey','Grilled reindeer','Plum pie for two'],notes:'The menu changes daily. Bar and patio are drop-in.',conf:'Prices from the official dinner menu at astermalmo.se dated 19 December 2026.'},
+marvin:{about:'A cosy British-style neighbourhood pub and dining room. Seasonal British comfort food: hearty pies with mash, Scotch eggs, Welsh rarebit and sticky toffee pudding. Casual, warm and recommended by Time Out.',format:'À la carte pub menu: starters, pies, sides and dessert',hours:'Closed Mon. Lunch Wed to Sun from 11:30 or 12; dinner Tue to Sat, kitchen until 21',items:[{n:'Scotch eggs with brown sauce',p:85,kind:'food',per:'dish'},{n:'Welsh rarebit potato skins',p:70,kind:'food',per:'dish'},{n:'Beef bun with horseradish cream',p:65,kind:'food',per:'dish'},{n:'Steak and ale pie with mash',p:189,kind:'food',per:'dish'},{n:'Roast chicken and stuffing pie with mash',p:189,kind:'food',per:'dish'},{n:'Cauliflower and Taleggio pie with mash',p:189,kind:'food',per:'dish'},{n:'Peas with lemon and anchovy butter',p:55,kind:'food',per:'dish'},{n:'Glazed carrots with honey and thyme',p:50,kind:'food',per:'dish'},{n:'Sticky toffee pudding with ice cream',p:100,kind:'food',per:'dish'}],dishes:['Steak and ale pie','Scotch eggs','Sticky toffee pudding'],notes:'Address: Erik Dahlbergsgatan 7 (older guides list Storgatan). Drink prices are not published.',conf:'Prices from the official menu at marvinofmalmo.com, December 2026.'},
+matdestillat:{about:'A modern Nordic restaurant and cocktail bar beside Lund’s market hall. Seasonal Swedish produce such as Kalix roe, Arctic char, red deer and duck, cooked with polish. A business-lunch favourite by day, a smart dinner and cocktail spot at night.',format:'Weekday and Saturday lunch; à la carte from 17:00, or a 5-course tasting menu',hours:'Mon to Sat from 11:30 (Sat from 12); closed Sun. Closed 24 to 27 Dec and 1 Jan',items:[{n:'5-course tasting menu',p:725,kind:'food',per:'person'},{n:'Wine package for the tasting menu',p:599,kind:'drink',per:'person'},{n:'Kalix roe, Västerbotten croquette, smetana, dill',p:195,kind:'food',per:'dish'},{n:'Arctic char, smoked sour cream, apple, kale',p:175,kind:'food',per:'dish'},{n:'Beef tartare, chorizo mayo, fried potato',p:175,kind:'food',per:'dish'},{n:'Ling with confit lobster and golden beet',p:405,kind:'food',per:'dish'},{n:'Spice-roasted red deer, beetroot, raspberry',p:375,kind:'food',per:'dish'},{n:'Corn-fed duck, pumpkin, orange and pepper sauce',p:365,kind:'food',per:'dish'},{n:'Dry-aged entrecôte with fries',p:495,kind:'food',per:'dish'},{n:'Vegetarian potato dumpling, shiitake, lingonberry',p:315,kind:'food',per:'dish'},{n:'Cloudberry pavlova',p:125,kind:'food',per:'dish'},{n:'Crème brûlée',p:105,kind:'food',per:'dish'}],dishes:['Kalix roe with Västerbotten croquette','Spice-roasted red deer','Cloudberry pavlova'],notes:'The evening menu changes with the season, so January dishes may differ. Lunch prices are not published online. Phone 046 12 80 00.',conf:'Prices from the official menu at matochdestillat.se, December 2026.'},
+klostergatan:{about:'A classic French-Swedish bistro and wine bar in central Lund with white tablecloths and a huge European wine list. Bistro staples like steak tartare and crème brûlée next to luxury seafood: Kalix roe, lobster, oysters and poached turbot.',format:'Daily lunch, à la carte, and a monthly 3-course menu with wines',hours:'Mon to Sat; lunch weekdays 11 to 15 and Sat 12 to 15; dinner every evening it is open',items:[{n:'Monthly 3-course menu',p:795,kind:'food',per:'person'},{n:'Wines with the monthly menu',p:525,kind:'drink',per:'person'},{n:'Oysters, 6',p:240,kind:'food',per:'dish'},{n:'Kalix roe (starter)',p:299,kind:'food',per:'dish'},{n:'Lobster (starter)',p:299,kind:'food',per:'dish'},{n:'Steak tartare (starter)',p:235,kind:'food',per:'dish'},{n:'Poached turbot',p:475,kind:'food',per:'dish'},{n:'Beef tournedos',p:445,kind:'food',per:'dish'},{n:'Red-wine braised beef cheek',p:395,kind:'food',per:'dish'},{n:'Steak tartare with fries (main)',p:375,kind:'food',per:'dish'},{n:'Butter-fried gnocchi with truffle',p:325,kind:'food',per:'dish'},{n:'Crème brûlée',p:130,kind:'food',per:'dish'},{n:'Chocolate mousse',p:145,kind:'food',per:'dish'}],dishes:['Steak tartare','Poached turbot','Toast Skagen','Crème brûlée'],notes:'Klostergatan 3, Lund. Phone 046 14 14 83. Lunch-of-the-day and wine prices are not published online.',conf:'Prices from the official à la carte menu at klostergatan.se, updated 30 November 2026.'},
+skissernas:{about:'The restaurant inside Skissernas Museum, the museum of artists’ sketches in Lund. Seasonal Nordic food with modern touches, named Lund’s best lunch of 2026 by a local guide.',format:'Dish of the day, 3-course lunch, and from 29 January an evening menu',hours:'Closed Mon. Lunch Tue to Fri 11:30 to 17, weekends 12 to 17. Evenings Thu to Sat from 29 January',items:[{n:'Dish of the day (weekdays)',p:190,kind:'food',per:'dish'},{n:'Weekly vegetarian dish',p:190,kind:'food',per:'dish'},{n:'Weekday 3-course lunch',p:440,kind:'food',per:'person'},{n:'Weekend 3-course lunch',p:545,kind:'food',per:'person'},{n:'Wine package for the 3-course lunch',p:400,kind:'drink',per:'person'},{n:'Seared beef tartare (starter)',p:160,kind:'food',per:'dish'},{n:'Cod loin, crispy potato, XO mayo, trout roe',p:295,kind:'food',per:'dish'},{n:'Gingerbread cake with blue-cheese ice cream',p:135,kind:'food',per:'dish'},{n:'Evening 3-course menu (from 29 Jan)',p:695,kind:'food',per:'person'},{n:'House wine',p:115,kind:'drink',per:'glass'},{n:'Draught beer',p:95,kind:'drink',per:'glass'}],dishes:['Wallenbergare with lingonberries','Matjes herring on crisp rye','Saffron crème brûlée'],notes:'Until 28 January it is open daytime only. Book at bord@paskissernas.se.',conf:'Prices from the official lunch and weekend menus at paskissernas.se, December 2026.'},
+malmstens:{about:'Fishmonger and fish restaurant in Lund’s market hall, run by the Malmsten brothers, who write the menu each week around the best catch. The famous fish soup with homemade bread and aioli is the classic order.',format:'Fish of the day lunch plus a fixed list; shellfish platters in the afternoon',hours:'Mon to Sat from 11:30, mostly until 15 (Wed–Thu to 18, Fri to 19); closed Sun. Closed 24–26 Dec, 31 Dec, 1 and 6 Jan',items:[{n:'Fish of the day lunch (weekdays)',p:175,kind:'food',per:'dish'},{n:'Saturday fish lunch',p:205,kind:'food',per:'dish'},{n:'Fish soup with homemade bread and aioli',p:159,kind:'food',per:'dish'},{n:'Shrimp sandwich',p:225,kind:'food',per:'dish'},{n:'Cold-smoked salmon on rye',p:205,kind:'food',per:'dish'},{n:'Chef’s fish with shrimp, egg, brown butter',p:299,kind:'food',per:'dish'},{n:'Hot gambas',p:179,kind:'food',per:'dish'},{n:'Oyster',p:35,kind:'food',per:'dish'},{n:'Shellfish platter Grande, for two',p:1495,kind:'food',per:'dish'},{n:'Saffron pancake with blackberry jam',p:110,kind:'food',per:'dish'}],dishes:['Malmstens fish soup','Shrimp sandwich','Fried herring with mash and lingonberries'],notes:'Västra Mårtensgatan 9 (Lund market hall). Popular dishes sell out; go before 12:30. Drink prices not published.',conf:'Prices from the official menus at malmstensfisk.se, December 2026.'},
+};
+const P={
+vollmers:{ph:'+46 40 57 97 50',when:'Phone answered weekdays 10 to 16'},
+lyran:{ph:'+46 76 324 52 28',when:'Phone answered Tue to Sat 14:30 to 15:30',mail:'booking@lyranmatbar.se'},
+bloom:{ph:'+46 40 793 63'},
+vastergatan:{ph:'+46 40 793 13'},
+mutantur:{mail:'restaurantmutantur@outlook.com',when:'No phone: they book by email or online only'},
+ruths:{ph:'+46 40 12 13 18',mail:'info@ruthsmalmo.se'},
+namu:{ph:'+46 40 12 14 90'},
+aster:{mail:'contact@astermalmo.se',when:'No phone listed: book online or by email'},
+marvin:{mail:'hank@marvinofmalmo.com',when:'No phone listed; walk-ins welcome'},
+matdestillat:{ph:'+46 46 12 80 00',mail:'info@matochdestillat.se'},
+klostergatan:{ph:'+46 46 14 14 83'},
+skissernas:{ph:'+46 46 12 84 04',mail:'bord@paskissernas.se'},
+malmstens:{ph:'+46 46 12 63 54'},
+vollmerska:{ph:'+46 73 678 50 38'},
+vyn:{ph:'+46 414 204 00',mail:'reservations@vynrestaurant.se'},
+vynbar:{ph:'+46 414 204 00',when:'Same number as Vyn; ask for the wine bar'}
+};
+/*ENDMENUS*/
+/*END*/
+
+const inClaude=!!window.claude;
+const standalone=!!(navigator.standalone||window.matchMedia?.('(display-mode: standalone)').matches);
+const DEF={arrive:'',days:7,dinners:5,lunches:3,budD:2500,budL:800};
+const LS='malmo-food-trip-v1';
+let S={trip:{...DEF},meals:{},calcs:{},dirty:{}};
+let openRid=null;const timers={};
+let tab='meals',filt='all',mode='wait',db=null,base='',editing=null,delArmed=false;
+
+const fmt=n=>new Intl.NumberFormat('sv-SE',{maximumFractionDigits:0}).format(Math.round(+n||0))+' kr';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const dayName=s=>s?pd(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'}):'No date yet';
+const shortDay=s=>s?pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'no date';
+const has=v=>v!==''&&v!=null&&!isNaN(+v);
+const rBy=id=>R.find(r=>r.id===id);
+const nameOf=m=>(m.rid&&rBy(m.rid)?rBy(m.rid).name:m.place)||'';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* ---------- storage ---------- */
+function loadLocal(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(j){S.trip={...DEF,...j.trip};S.meals=j.meals||{};S.calcs=j.calcs||{};S.dirty=j.dirty||{}}}catch(e){}}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function syncMsg(t,warn){const e=$('sync');e.textContent=t;e.className='sync wrap'+(warn?' warn':'')}
+async function write(key,val){
+ S.dirty[key]=1;saveLocal();
+ if(mode!=='db')return;
+ try{
+  const p=key==='trip'?base+'/trip':key.startsWith('calc:')?base+'/lists/calcs/'+key.slice(5):base+'/lists/meals/'+key;
+  if(val===null)await db.doc(p).delete();else await db.doc(p).set(val);
+  delete S.dirty[key];saveLocal();
+ }catch(e){syncMsg('Could not save to your account just now. It is kept on this phone and will retry.',true)}
+}
+function saveTrip(t){S.trip=t;render();write('trip',t)}
+function saveMeal(m){S.meals[m.id]=m;render();write(m.id,m)}
+function delMeal(id){delete S.meals[id];render();write(id,null)}
+async function flush(){for(const k of Object.keys(S.dirty)){await write(k,k==='trip'?S.trip:k.startsWith('calc:')?(S.calcs[k.slice(5)]||null):(S.meals[k]||null))}}
+
+async function connect(){
+ const slow=setTimeout(()=>{if(mode==='wait')syncMsg('Still connecting to your account… you can keep using the app.')},10000);
+ let d=null,u=null;
+ try{[d,u]=await Promise.all([window.claude?.use?.('db')??null,window.claude?.use?.('user')??null])}catch(e){}
+ clearTimeout(slow);
+ try{if(u&&await u.isOwner())$('shareBox').hidden=false}catch(e){}
+ if(!d||!u){mode='local';if(inClaude)syncMsg('Not signed in: saved on this phone only. Open the link signed in to Claude to keep it in your account.',true);else syncMsg(standalone?'Your meals are saved on this phone.':'Saved on this phone. Add the app to your Home Screen and always open it from there.',!standalone);return}
+ try{
+  const id=await u.id();base='data/users/'+id;db=d;
+  try{const me=await u.me();if(me?.name)$('who').textContent='Hej, '+me.name.split(' ')[0]}catch(e){}
+  let gotT=false,gotM=false;
+  const ready=()=>{if(gotT&&gotM&&mode!=='db'){mode='db';syncMsg('Saved to your Claude account. Open it on any device.');flush()}};
+  db.doc(base+'/trip').onSnapshot(s=>{
+   if(s.exists&&!S.dirty.trip){S.trip={...DEF,...s.data()};fillSetup()}
+   if(!s.metadata?.fromCache){gotT=true;ready()}
+   saveLocal();render();
+  },()=>{});
+  db.collection(base+'/lists/meals').onSnapshot(s=>{
+   const m={};
+   s.docs.forEach(x=>{const v=x.data();m[v.id||x.id]={...v,id:v.id||x.id}});
+   for(const k of Object.keys(S.dirty))if(k!=='trip'&&!k.startsWith('calc:')){if(S.meals[k])m[k]=S.meals[k];else delete m[k]}
+   S.meals=m;
+   if(!s.metadata?.fromCache){gotM=true;ready()}
+   saveLocal();render();
+  },()=>{syncMsg('Could not load from your account. Showing what is saved on this phone.',true)});
+  db.collection(base+'/lists/calcs').onSnapshot(s=>{
+   const c={};s.docs.forEach(x=>{const v=x.data();c[v.rid||x.id]=v});
+   for(const k of Object.keys(S.dirty))if(k.startsWith('calc:')){const r=k.slice(5);if(S.calcs[r])c[r]=S.calcs[r];else delete c[r]}
+   S.calcs=c;saveLocal();render();if(openRid)refreshCalc();
+  },()=>{});
+ }catch(e){mode='local';syncMsg('Not signed in: saved on this phone only.',true)}
+}
+
+/* ---------- render ---------- */
+function totals(){
+ const ms=Object.values(S.meals);
+ const eaten=ms.filter(m=>has(m.spent));
+ return{ms,eaten,
+  budget:ms.reduce((a,m)=>a+(+m.budget||0),0),
+  spent:eaten.reduce((a,m)=>a+ +m.spent,0),
+  eatenBud:eaten.reduce((a,m)=>a+(+m.budget||0),0),
+  owe:ms.filter(m=>m.mama&&!m.paid).reduce((a,m)=>a+(+m.owes||0),0)}
+}
+function renderTop(){
+ const t=totals();
+ $('spent').textContent=fmt(t.spent);
+ $('of').textContent=t.ms.length?`of ${fmt(t.budget)} planned for ${t.ms.length} meal${t.ms.length>1?'s':''} · ${t.eaten.length} eaten`:'No meals planned yet';
+ const pct=t.budget?Math.min(100,t.spent/t.budget*100):0;
+ $('fill').style.width=pct+'%';$('fill').classList.toggle('over',t.spent>t.budget&&t.budget>0);
+ const diff=t.eatenBud-t.spent;
+ $('diffL').textContent=!t.eaten.length?'Budget check':diff>=0?'Under budget':'Over budget';
+ $('diff').textContent=t.eaten.length?fmt(Math.abs(diff)):'–';
+ $('owe').textContent=fmt(t.owe);
+}
+function mealHTML(m){
+ const n=nameOf(m),r=rBy(m.rid);
+ const meta=[has(m.budget)?'Budget '+fmt(m.budget):'',m.time?m.time:'',m.booked?'Booked':'',r?r.town:''].filter(Boolean).join(' · ');
+ let right='';
+ if(has(m.spent)){const d=(+m.budget||0)-m.spent;right=`${fmt(m.spent)}<small class="${d<0?'over':''}">${has(m.budget)?(d<0?fmt(-d)+' over':fmt(d)+' under'):'paid'}</small>`}
+ else right=`<small>not eaten yet</small>`;
+ const mama=m.mama?`<span class="mama">With Graça · she owes <b class="${m.paid?'paid':''}">${fmt(m.owes)}</b>${m.paid?' · paid back':''}</span>`:'';
+ return `<button class="meal" data-id="${esc(m.id)}"><span class="mtop"><span class="chip ${m.type}">${cap(m.type)}</span>${m.booked||has(m.spent)?'':'<span class="chip ok">Not booked</span>'}</span><span class="mname ${n?'':'empty'}">${n?esc(n):'Choose a restaurant'}</span><span class="mmeta">${esc(meta)}</span><span class="mright">${right}</span>${mama}</button>`
+}
+function renderMeals(){
+ const ms=Object.values(S.meals).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.type==='lunch'?-1:1)-(b.type==='lunch'?-1:1)||(a.time||'').localeCompare(b.time||''));
+ if(!ms.length){
+  $('list').innerHTML=`<div class="empty-state"><h3>Plan your first table</h3><p>Tell the app when you arrive, how many days you stay and how many lunches and dinners you want. It makes a plan you can fill with restaurants.</p><div class="acts"><button class="btn" data-go="setup">Set up the trip</button><button class="btn ghost" data-go="places">Browse restaurants</button></div></div>`;
+ }else{
+  const td=iso(new Date());let html='',last=null;
+  for(const m of ms){const d=m.date||'';if(d!==last){html+=`<h3 class="day ${d===td?'today':''}">${d===td?'Today · ':''}${esc(dayName(d))}</h3>`;last=d}html+=mealHTML(m)}
+  $('list').innerHTML=html;
+ }
+ const owed=ms.filter(m=>m.mama&&!m.paid&&+m.owes>0);
+ $('settle').hidden=!ms.some(m=>m.mama);
+ const tot=owed.reduce((a,m)=>a+ +m.owes,0);
+ $('settleSum').textContent=owed.length?`Graça owes ${fmt(tot)} from ${owed.length} meal${owed.length>1?'s':''}.`:'All square. Graça owes nothing right now.';
+ $('settleList').innerHTML=owed.map(m=>`<li>${esc(shortDay(m.date))} ${m.type} at ${esc(nameOf(m)||'a restaurant')}: <b>${fmt(m.owes)}</b></li>`).join('');
+ $('allPaid').hidden=!owed.length;
+}
+const FILTERS=[['all','All'],['malmo','Malmö'],['lund','Lund'],['out','Further out'],['michelin','Michelin'],['lunch','Good for lunch']];
+function renderPlaces(){
+ $('filters').innerHTML=FILTERS.map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join('');
+ const list=R.filter(r=>filt==='all'||(filt==='michelin'?r.michelin:filt==='lunch'?r.meals.includes('lunch'):r.group===filt));
+ const plan=Object.values(S.meals);
+ $('places').innerHTML=list.map(r=>{
+  const ins=plan.filter(m=>m.rid===r.id).map(m=>shortDay(m.date)+' '+m.type);
+  return `<article class="place"><div class="ptop"><h3>${esc(r.name)}</h3><span class="lvl" aria-label="Price level ${r.level} of 4">${'kr '.repeat(r.level).trim()}<span>${' kr'.repeat(4-r.level)}</span></span></div>
+  <p class="where">${esc(r.town)} · ${esc(r.cuisine)} · ${esc(r.dist)}</p>
+  ${r.acc.length?`<div class="accs">${r.acc.map((a,i)=>`<span class="acc ${/michelin|star|bib/i.test(a)?'':'alt'}">${esc(a)}</span>`).join('')}</div>`:''}
+  <p>${esc(r.note)}</p>
+  <p class="cost">${r.price?'About '+fmt(r.price)+' per person':''}${r.price?' · ':''}${r.meals.map(cap).join(' and ')}</p>
+  <p class="tip">${esc(r.tip)}</p>
+  ${ins.length?`<p class="inplan">In your plan: ${esc(ins.join(', '))}</p>`:''}
+  ${calcTotal(r.id).total?`<p><span class="est">Your estimate: ${fmt(calcTotal(r.id).total)}</span></p>`:''}
+  <p>${callBtn(r)}</p>
+  <div class="acts"><button class="btn sm" data-open="${esc(r.id)}">Menu and prices</button><button class="btn ghost sm" data-plan="${esc(r.id)}">Add to my plan</button>${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Website</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name+' '+r.town+' Sweden')}" target="_blank" rel="noopener">Map</a></div></article>`}).join('')||'<p class="note">Nothing matches this filter.</p>';
+ $('src').textContent=SOURCES;
+}
+function fillSetup(){
+ if(document.activeElement?.closest?.('#v-setup'))return;
+ const t=S.trip;$('s-arrive').value=t.arrive||'';$('s-days').value=t.days;$('s-dinners').value=t.dinners;$('s-lunches').value=t.lunches;$('s-budD').value=t.budD;$('s-budL').value=t.budL;
+}
+function render(){renderTop();renderMeals();renderPlaces()}
+function show(t){tab=t;for(const s of['meals','places','setup'])$('v-'+s).hidden=s!==t;document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));scrollTo(0,0)}
+
+/* ---------- meal dialog ---------- */
+function fillRid(type){
+ const sel=$('m-rid'),cur=sel.value;
+ const groups=[['malmo','Malmö'],['lund','Lund'],['out','Further out']];
+ sel.innerHTML='<option value="">Not chosen yet</option>'+groups.map(([g,l])=>{const rs=R.filter(r=>r.group===g);return rs.length?`<optgroup label="${l}">${rs.map(r=>`<option value="${esc(r.id)}">${esc(r.name)}${r.meals.includes(type)?'':' (no '+type+')'}</option>`).join('')}</optgroup>`:''}).join('')+'<option value="other">Somewhere else…</option>';
+ sel.value=cur;
+}
+function openMeal(m,isNew){
+ editing={id:m.id,isNew};delArmed=false;$('m-del').classList.remove('armed');$('m-del').textContent='Delete meal';$('m-del').hidden=!!isNew;
+ $('m-title').textContent=isNew?'New meal':'Meal';
+ $('m-date').value=m.date||'';$('m-type').value=m.type||'dinner';fillRid($('m-type').value);
+ $('m-rid').value=m.rid||(m.place?'other':'');$('m-place').value=m.place||'';
+ $('m-time').value=m.time||'';$('m-booked').checked=!!m.booked;$('m-budget').value=has(m.budget)?m.budget:'';
+ $('m-spent').value=has(m.spent)?m.spent:'';$('m-mama').checked=!!m.mama;$('m-owes').value=has(m.owes)?m.owes:'';$('m-paid').checked=!!m.paid;$('m-notes').value=m.notes||'';
+ sync();
+ if(!$('dlg').open)$('dlg').showModal();
+}
+function readForm(){
+ const rid=$('m-rid').value;
+ return{...(S.meals[editing.id]||{}),id:editing.id,date:$('m-date').value,type:$('m-type').value,
+  rid:rid==='other'?'':rid,place:rid==='other'?$('m-place').value.trim():'',time:$('m-time').value,booked:$('m-booked').checked,
+  budget:has($('m-budget').value)?+$('m-budget').value:null,spent:has($('m-spent').value)?+$('m-spent').value:null,
+  mama:$('m-mama').checked,owes:has($('m-owes').value)?+$('m-owes').value:null,paid:$('m-paid').checked,notes:$('m-notes').value,updated:Date.now()}
+}
+function sync(){
+ $('m-placeL').hidden=$('m-rid').value!=='other';
+ $('m-mamaBox').hidden=!$('m-mama').checked;
+ mealCalcHint();
+ const b=$('m-budget').value,s=$('m-spent').value,d=$('m-diff');
+ if(has(s)&&has(b)){const x=b-s;d.textContent=x>=0?fmt(x)+' under your budget':fmt(-x)+' over your budget';d.className='diff'+(x<0?' over':'')}else d.textContent='';
+}
+function newMeal(p){return{id:uid(),date:'',type:'dinner',rid:'',place:'',time:'',booked:false,budget:null,spent:null,mama:false,owes:null,paid:false,notes:'',...p}}
+function budFor(type){return type==='lunch'?S.trip.budL:S.trip.budD}
+function planAt(rid){
+ const r=rBy(rid);const type=r.meals.includes('dinner')?'dinner':'lunch';
+ const free=Object.values(S.meals).filter(m=>!m.rid&&!m.place&&m.type===type).sort((a,b)=>(a.date||'').localeCompare(b.date||''))[0];
+ openMeal(free?{...free,rid}:newMeal({rid,type,budget:budFor(type),date:S.trip.arrive||''}),!free);
+}
+function buildPlan(){
+ const t={arrive:$('s-arrive').value,days:Math.max(1,+$('s-days').value||1),dinners:Math.max(0,+$('s-dinners').value||0),lunches:Math.max(0,+$('s-lunches').value||0),budD:+$('s-budD').value||0,budL:+$('s-budL').value||0};
+ if(!t.arrive){$('s-msg').textContent='Pick your arrival date first.';$('s-arrive').focus();return}
+ saveTrip(t);
+ const ms=Object.values(S.meals);let added=[];
+ for(const[type,n,bud]of[['dinner',t.dinners,t.budD],['lunch',t.lunches,t.budL]]){
+  const have=ms.filter(m=>m.type===type);
+  const want=[];for(let k=0;k<n;k++)want.push(addDays(t.arrive,Math.floor((k+.5)*t.days/n)));
+  for(const m of have){const i=want.indexOf(m.date);if(i>-1)want.splice(i,1)}
+  const need=Math.max(0,n-have.length);
+  want.slice(0,need).forEach(d=>{saveMeal(newMeal({date:d,type,budget:bud}));added.push(type)});
+ }
+ const nd=added.filter(x=>x==='dinner').length,nl=added.length-nd;
+ $('s-msg').textContent=added.length?`Saved. Added ${[nd?nd+' dinner'+(nd>1?'s':''):'',nl?nl+' lunch'+(nl>1?'es':''):''].filter(Boolean).join(' and ')} to your plan.`:'Saved. Your plan already has these meals.';
+ if(added.length)setTimeout(()=>show('meals'),900);
+}
+
+/* ---------- booking contact ---------- */
+const PHI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>';
+const MLI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
+const tel=ph=>'tel:'+ph.replace(/[^+\d]/g,'');
+function callBtn(r){const c=P[r.id]||{};return c.ph?`<a class="call" href="${tel(c.ph)}">${PHI}Call ${esc(c.ph)}</a>`:c.mail?`<a class="call mail" href="mailto:${esc(c.mail)}">${MLI}Email to book</a>`:''}
+function bookBox(r){const c=P[r.id]||{};if(!c.ph&&!c.mail)return'';
+ return `<div class="book"><h4>Book a table</h4>${c.ph?`<a class="call" href="${tel(c.ph)}">${PHI}Call to book</a><p class="num">${esc(c.ph)}</p>`:''}${c.when?`<small>${esc(c.when)}</small>`:''}${c.mail?`<small>Email: <a href="mailto:${esc(c.mail)}">${esc(c.mail)}</a></small>`:''}${/^https:\/\//.test(r.url)?`<small>Or book online on <a href="${esc(r.url)}" target="_blank" rel="noopener">their website</a></small>`:''}</div>`}
+
+/* ---------- restaurant detail and pre-calculation ---------- */
+const menuOf=r=>M[r.id]||{items:[],dishes:[]};
+function calcOf(rid){const c=S.calcs[rid];return{rid,q:{},custom:[],tip:0,...(c||{})}}
+function calcTotal(rid){
+ const r=rBy(rid),c=S.calcs[rid];let food=0,drink=0;
+ if(r&&c){menuOf(r).items.forEach(it=>{const v=(+c.q?.[it.n]||0)*it.p;if(it.kind==='drink')drink+=v;else food+=v});
+  (c.custom||[]).forEach(x=>{const v=(+x.q||0)*(+x.p||0);if(x.kind==='drink')drink+=v;else food+=v})}
+ const sub=food+drink,tip=Math.round(sub*(+c?.tip||0)/100);
+ return{food,drink,tip,total:sub+tip}
+}
+function saveCalc(c){
+ S.calcs[c.rid]={...c,updated:Date.now()};S.dirty['calc:'+c.rid]=1;saveLocal();refreshCalc();
+ clearTimeout(timers[c.rid]);timers[c.rid]=setTimeout(()=>{write('calc:'+c.rid,S.calcs[c.rid]);render()},700);
+}
+const perL={person:'per person',dish:'per dish',bottle:'per bottle',glass:'per glass'};
+function rowHTML(name,sub,price,q,attr){
+ return `<div class="item ${q?'on':''}"><span><b>${esc(name)}</b><small>${esc(sub)}</small></span><span class="ip">${price?fmt(price):''}</span><span class="step"><button type="button" ${attr} data-d="-1" aria-label="One less ${esc(name)}">−</button><output>${q}</output><button type="button" ${attr} data-d="1" aria-label="One more ${esc(name)}">+</button></span></div>`
+}
+function openDetail(rid){
+ const r=rBy(rid);if(!r)return;openRid=rid;const m=menuOf(r);
+ $('pd-name').textContent=r.name;
+ const facts=[['What to expect',m.format],['Open',m.hours],['Booking',r.tip],['Good to know',m.notes]].filter(x=>x[1]);
+ $('pd-body').innerHTML=`${r.acc.length?`<div class="accs">${r.acc.map(a=>`<span class="acc ${/michelin|star|bib/i.test(a)?'':'alt'}">${esc(a)}</span>`).join('')}</div>`:''}
+  <p class="where">${esc(r.town)} · ${esc(r.cuisine)} · ${esc(r.dist)}</p>
+  <p class="lead">${esc(m.about||r.note)}</p>
+  ${bookBox(r)}
+  <dl class="facts">${facts.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
+  ${m.dishes?.length?`<h3>Dishes they are known for</h3><ul class="dishes">${m.dishes.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
+  <h3>Pre-calculate your bill</h3>
+  <p class="conf">${esc(m.conf||'No published prices found. Look at the menu on their website and add the dishes yourself below.')}</p>
+  <div id="pd-items"></div>
+  <p class="note" style="margin-top:14px">Add a dish or drink from their menu:</p>
+  <div class="addrow"><input id="pd-cn" placeholder="Dish or drink" autocomplete="off"><input id="pd-cp" type="number" min="0" inputmode="decimal" placeholder="Price kr"><button type="button" class="btn sm" id="pd-cadd">Add</button><select id="pd-ck"><option value="food">Food</option><option value="drink">Drink</option></select></div>
+  <div class="calc" id="pd-tot"></div>
+  <div class="use"><select id="pd-meal" aria-label="Which meal"></select><button type="button" class="btn yel sm" id="pd-use">Use as budget</button></div>
+  <p class="msg" id="pd-msg" role="status"></p>
+  <div class="acts">${/^https:\/\//.test(r.url)?`<a href="${esc(r.url)}" target="_blank" rel="noopener">Website and full menu</a>`:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(r.name+' '+r.town+' Sweden')}" target="_blank" rel="noopener">Map</a></div>`;
+ $('pd-cadd').onclick=()=>{const n=$('pd-cn').value.trim(),p=+$('pd-cp').value;if(!n||!(p>0)){(n?$('pd-cp'):$('pd-cn')).focus();return}
+  const c=calcOf(rid);saveCalc({...c,custom:[...(c.custom||[]),{n,p,q:1,kind:$('pd-ck').value}]});$('pd-cn').value='';$('pd-cp').value='';$('pd-cn').focus()};
+ $('pd-use').onclick=useAsBudget;
+ refreshCalc();
+ if(!$('pd').open)$('pd').showModal();
+ $('pd-body').scrollTop=0;$('pd').scrollTop=0;
+}
+function refreshCalc(){
+ if(!openRid||!$('pd-items'))return;
+ const r=rBy(openRid),m=menuOf(r),c=calcOf(openRid);
+ $('pd-items').innerHTML=m.items.map((it,i)=>rowHTML(it.n,[perL[it.per]||'',it.kind==='drink'?'drink':''].filter(Boolean).join(' · '),it.p,+c.q[it.n]||0,`data-i="${i}"`)).join('')+
+  (c.custom||[]).map((x,i)=>rowHTML(x.n,'added by you'+(x.kind==='drink'?' · drink':''),x.p,+x.q||0,`data-c="${i}"`)).join('')||'';
+ const t=calcTotal(openRid);
+ $('pd-tot').innerHTML=`<div class="ln"><span>Food</span><span>${fmt(t.food)}</span></div><div class="ln"><span>Drinks</span><span>${fmt(t.drink)}</span></div>
+  <div class="ln"><span>Tip (optional in Sweden)</span><select id="pd-tip" aria-label="Tip">${[0,5,10].map(v=>`<option value="${v}" ${+c.tip===v?'selected':''}>${v?v+'%':'None'}</option>`).join('')}</select></div>
+  <div class="tot">${fmt(t.total)}</div><div style="font-size:14px;opacity:.9">Estimated bill</div>${t.total?`<span class="half">Split with Graça: ${fmt(t.total/2)} each</span>`:''}`;
+ $('pd-tip').onchange=e=>saveCalc({...calcOf(openRid),tip:+e.target.value});
+ const ms=Object.values(S.meals).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999'));
+ const pick=ms.find(x=>x.rid===openRid)||ms.find(x=>!x.rid&&!x.place&&r.meals.includes(x.type));
+ const cur=$('pd-meal').value;
+ $('pd-meal').innerHTML=ms.map(x=>`<option value="${esc(x.id)}">${esc(shortDay(x.date))} ${x.type}${nameOf(x)?' · '+esc(nameOf(x)):''}</option>`).join('')+'<option value="new">A new meal here</option>';
+ $('pd-meal').value=cur&&[...$('pd-meal').options].some(o=>o.value===cur)?cur:(pick?pick.id:'new');
+}
+function step(b){
+ const c=calcOf(openRid),d=+b.dataset.d;
+ if(b.dataset.i!=null){const it=menuOf(rBy(openRid)).items[+b.dataset.i];const q={...c.q};q[it.n]=Math.max(0,(+q[it.n]||0)+d);if(!q[it.n])delete q[it.n];saveCalc({...c,q})}
+ else if(b.dataset.c!=null){const cu=[...(c.custom||[])],i=+b.dataset.c;const nq=(+cu[i].q||0)+d;if(nq<=0)cu.splice(i,1);else cu[i]={...cu[i],q:nq};saveCalc({...c,custom:cu})}
+}
+function useAsBudget(){
+ const t=calcTotal(openRid).total,r=rBy(openRid);
+ if(!t){$('pd-msg').textContent='Add some dishes first.';return}
+ const v=$('pd-meal').value;let m;
+ if(v==='new'){const type=r.meals.includes('dinner')?'dinner':'lunch';m=newMeal({type,date:S.trip.arrive||''})}else m=S.meals[v];
+ m={...m,rid:openRid,place:'',budget:t,updated:Date.now()};saveMeal(m);
+ $('pd-msg').textContent=`Budget set to ${fmt(t)} for ${m.date?shortDay(m.date)+' '+m.type:m.type+' (no date yet, set it in Meals)'}.`;refreshCalc();$('pd-meal').value=m.id;
+}
+function mealCalcHint(){
+ const rid=$('m-rid').value,r=rBy(rid),e=$('m-calc');
+ if(!r){e.innerHTML='';return}
+ const t=calcTotal(rid).total;
+ e.innerHTML=`<button type="button" class="linkb" data-open="${esc(rid)}">See menu and pre-calculate</button>${t?` · <button type="button" class="linkb" id="m-usecalc">Use my estimate (${fmt(t)})</button>`:''}`;
+ if(t)$('m-usecalc').onclick=()=>{$('m-budget').value=t;sync()};
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab)show(b.dataset.tab);
+ else if(b.dataset.go)show(b.dataset.go);
+ else if(b.dataset.f){filt=b.dataset.f;renderPlaces()}
+ else if(b.dataset.plan)planAt(b.dataset.plan);
+ else if(b.dataset.open)openDetail(b.dataset.open);
+ else if(b.dataset.d&&openRid)step(b);
+ else if(b.classList.contains('meal'))openMeal(S.meals[b.dataset.id],false);
+});
+$('add').onclick=()=>{const type='dinner';openMeal(newMeal({type,budget:budFor(type),date:S.trip.arrive||''}),true)};
+$('s-save').onclick=buildPlan;
+$('m-cancel').onclick=()=>{$('dlg').close();editing=null};
+$('mf').addEventListener('submit',e=>{e.preventDefault();if(!editing)return;saveMeal(readForm());$('dlg').close();editing=null});
+$('mf').addEventListener('input',sync);$('mf').addEventListener('change',sync);
+$('m-type').onchange=()=>{const t=$('m-type').value,v=$('m-budget').value;fillRid(t);if(editing?.isNew&&(!v||+v===budFor(t==='lunch'?'dinner':'lunch')))$('m-budget').value=budFor(t);sync()};
+$('m-rid').onchange=()=>{sync();if($('m-rid').value==='other')$('m-place').focus()};
+$('m-half').onclick=()=>{const s=$('m-spent').value;if(has(s))$('m-owes').value=Math.round(s/2);else $('m-spent').focus()};
+$('m-mama').onchange=()=>{sync();if($('m-mama').checked&&!$('m-owes').value&&has($('m-spent').value))$('m-owes').value=Math.round($('m-spent').value/2)};
+$('m-del').onclick=()=>{if(!delArmed){delArmed=true;$('m-del').classList.add('armed');$('m-del').textContent='Tap again to delete';return}delMeal(editing.id);$('dlg').close();editing=null};
+$('dlg').addEventListener('close',()=>{editing=null});
+$('pd-back').onclick=()=>$('pd').close();
+$('pd').addEventListener('close',()=>{openRid=null;if($('dlg').open)sync()});
+$('allPaid').onclick=()=>{Object.values(S.meals).filter(m=>m.mama&&!m.paid).forEach(m=>saveMeal({...m,paid:true,updated:Date.now()}))};
+$('copySum').onclick=async()=>{
+ const owed=Object.values(S.meals).filter(m=>m.mama&&!m.paid&&+m.owes>0).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+ const txt=owed.length?'Meals together:\n'+owed.map(m=>`${shortDay(m.date)} ${m.type}, ${nameOf(m)||'restaurant'}: ${fmt(m.owes)}`).join('\n')+`\nTotal: ${fmt(owed.reduce((a,m)=>a+ +m.owes,0))}`:'All square, nothing owed.';
+ try{await navigator.clipboard.writeText(txt);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy is not allowed here'}
+ setTimeout(()=>$('copied').textContent='',2500);
+};
+
+/* ---------- splash and welcome guide ---------- */
+const ICON=`<svg viewBox="0 0 120 120" role="img" aria-label="Malmö food trip icon"><defs><linearGradient id="igr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2344"/><stop offset="1" stop-color="#4f4a7c"/></linearGradient></defs><rect width="120" height="120" rx="28" fill="url(#igr)"/><rect x="2" y="2" width="116" height="116" rx="26" fill="none" stroke="#f2c46b" stroke-width="3"/><g fill="#fff" opacity=".85"><circle cx="16" cy="20" r="1.6"/><circle cx="104" cy="12" r="1.4"/><circle cx="108" cy="58" r="1.8"/><circle cx="10" cy="64" r="1.3"/><circle cx="26" cy="106" r="1.5"/><circle cx="98" cy="104" r="1.3"/><circle cx="56" cy="10" r="1.2"/></g><circle cx="60" cy="70" r="28" fill="#fff"/><circle cx="60" cy="70" r="20" fill="none" stroke="#e3e6ef" stroke-width="2"/><path d="M16 50v12a4 4 0 0 0 8 0V50M20 50v12M20 66v30" stroke="#f2c46b" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M104 50c-5 4-6 10-6 18h6v28" stroke="#f2c46b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M40 46C42 28 56 18 72 20c10 2 16 8 18 16l-6 2c-3-5-8-7-12-4 4 3 7 8 8 12z" fill="#c21f30"/><circle cx="88" cy="37" r="6" fill="#fff"/><rect x="35" y="43" width="50" height="10" rx="5" fill="#fff"/></svg>`;
+const SH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/></svg>';
+const PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
+const phone=inner=>`<svg viewBox="0 0 160 240"><rect x="12" y="4" width="136" height="232" rx="26" fill="#0d1022" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><rect x="20" y="14" width="120" height="212" rx="18" fill="#f7f8fc"/>${inner}</svg>`;
+const ART=[
+ ICON,
+ phone(`<circle cx="80" cy="110" r="40" fill="#2f7cf6"/><circle cx="80" cy="110" r="34" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 5"/><path d="M80 110l22-22-8 30z" fill="#e9353f"/><path d="M80 110l-22 22 8-30z" fill="#fff"/><text x="80" y="180" text-anchor="middle" font-size="15" font-family="sans-serif" font-weight="700" fill="#1a1d2e">Safari</text>`),
+ phone(`<rect x="20" y="186" width="120" height="40" fill="#e9ecf4"/><circle cx="80" cy="204" r="17" fill="#f2c46b"/><g transform="translate(68 192)" stroke="#1a1d2e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/></g><circle cx="38" cy="205" r="3" fill="#8a8fa3"/><circle cx="122" cy="205" r="3" fill="#8a8fa3"/><rect x="34" y="40" width="92" height="10" rx="5" fill="#dde1eb"/><rect x="34" y="60" width="70" height="10" rx="5" fill="#dde1eb"/><rect x="34" y="80" width="84" height="10" rx="5" fill="#dde1eb"/>`),
+ phone(`<rect x="20" y="70" width="120" height="156" rx="16" fill="#fff"/><g font-family="sans-serif" font-size="11" fill="#1a1d2e"><text x="34" y="98">Copy</text><text x="34" y="126">Add to Favourites</text></g><line x1="30" y1="108" x2="130" y2="108" stroke="#e3e6ef"/><line x1="30" y1="136" x2="130" y2="136" stroke="#e3e6ef"/><rect x="22" y="142" width="116" height="32" rx="10" fill="#f2c46b"/><g transform="translate(28 149)" stroke="#1a1d2e" stroke-width="2" fill="none"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M9 5v8M5 9h8"/></g><text x="50" y="162" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#1a1d2e">Add to Home Screen</text>`),
+ phone(`${[0,1,2,3].map(c=>[0,1,2].map(r=>`<rect x="${32+c*25}" y="${36+r*34}" width="18" height="18" rx="5" fill="#cfd4e2"/>`).join('')).join('')}<rect x="32" y="138" width="30" height="30" rx="8" fill="#d97757"/><circle cx="47" cy="153" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="28" y="134" width="38" height="38" rx="11" fill="none" stroke="#f2c46b" stroke-width="3"/><text x="47" y="184" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#1a1d2e">Malmö food</text>`),
+ `<svg viewBox="0 0 220 120">${['Plan','Menu','Pay'].map((t,i)=>`<circle cx="${40+i*70}" cy="50" r="28" fill="${['#c21f30','#f2c46b','#ffffff'][i]}"/><text x="${40+i*70}" y="59" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="700" fill="${i?'#1a1d2e':'#fff'}">${i+1}</text><text x="${40+i*70}" y="104" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#fff">${t}</text>`).join('')}</svg>`
+];
+const STEPS=[
+ ['Welcome','Welcome to your Malmö Food Trip',`<p>This app helps you plan your lunches and dinners in Malmö, look at menus and prices, and keep track of what you spend and what Graça owes you.</p><p>First, let me show you how to keep it on your iPhone. It takes one minute.</p>`],
+ ['Step 1 of 4','Open it in Safari',`<ol><li>Open the link you were sent in <b>Safari</b>, the app with the blue compass.</li>${inClaude?'<li>If it asks you to sign in to Claude, sign in. You only need to do this once.</li>':'<li>Then follow the next steps to put it on your Home Screen.</li>'}</ol>`],
+ ['Step 2 of 4','Tap the Share button',`<p>At the bottom of the screen, tap the Share button <span class="key">${SH}</span>, a square with an arrow pointing up.</p><p>If you don’t see it, tap the three dots <span class="key">•••</span> at the bottom right first, then tap <b>Share</b>.</p>`],
+ ['Step 3 of 4','Add to Home Screen',`<ol><li>A list opens. Scroll down a little.</li><li>Tap <span class="key">${PL} Add to Home Screen</span></li><li>Type a name you will recognise, like <b>Malmö food</b>.</li><li>Tap <b>Add</b> at the top right.</li></ol>`],
+ ['Step 4 of 4','Open it any time',inClaude?`<p>Now there is a new icon on your Home Screen, next to your other apps. It shows the Claude logo with the name you typed.</p><p><b>Just tap that icon whenever you want to use the app.</b> Everything you type is saved, so your meals are always there.</p>`:`<p>Now there is a new icon on your Home Screen: the plate with the Santa hat, called <b>Malmö food</b>.</p><p><b>Always open the app from that icon.</b> Your meals are saved inside it, on your phone.</p><p>Close Safari now and tap the new icon.</p>`],
+ ['How it works','Three simple things',`<ol><li><b>Trip setup:</b> your arrival date, how many lunches and dinners, and your budget.</li><li><b>Where to eat:</b> tap <b>Menu and prices</b>, add dishes with <b>+</b>, and see the bill before you go.</li><li><b>After eating:</b> open the meal and type what you paid. If Graça came, tick her box.</li></ol><p>You can see this guide again in Trip setup.</p>`]
+];
+let gi=0;const ORDER=(!inClaude&&standalone)?[0,5]:[0,1,2,3,4,5];
+function drawGuide(){
+ const k=ORDER[gi],[st,ti,tx]=STEPS[k];
+ $('g-top').classList.toggle('photo',k===0);$('g-art').innerHTML=ART[k];$('g-step').textContent=st;$('g-title').textContent=ti;$('g-text').innerHTML=tx;
+ $('g-dots').innerHTML=ORDER.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
+ $('g-back').style.visibility=gi?'visible':'hidden';
+ $('g-next').textContent=gi===ORDER.length-1?'Start using the app':k===0?'Show me how':'Next';
+ $('g-skip').hidden=gi===ORDER.length-1;$('guide').scrollTop=0;
+}
+function openGuide(){gi=0;$('guide').hidden=false;drawGuide();$('g-next').focus()}
+function closeGuide(){$('guide').hidden=true;try{localStorage.setItem('mft-guide-seen','1')}catch(e){}}
+$('g-next').onclick=()=>{if(gi<ORDER.length-1){gi++;drawGuide()}else closeGuide()};
+$('g-back').onclick=()=>{if(gi>0){gi--;drawGuide()}};
+$('g-skip').onclick=closeGuide;
+$('showGuide').onclick=openGuide;
+function intro(skip){
+ let seen=false;try{seen=!!localStorage.getItem('mft-guide-seen')}catch(e){}
+ const done=()=>{$('splash').classList.add('out');setTimeout(()=>$('splash').hidden=true,700);if(!seen)openGuide()};
+ if(skip){$('splash').hidden=true;return}
+ setTimeout(done,2800);
+}
+
+/* ---------- boot ---------- */
+function start(d){
+ loadLocal();fillSetup();render();intro(!!(d&&d.tab));
+ if(d?.tab)show(d.tab);
+ if(d?.draft&&d.draft.id){openMeal(d.draft,d.draft.isNew)}
+ if(d?.pd&&rBy(d.pd))openDetail(d.pd);
+ connect();
+}
+window.claude?.hot?.snapshot?.(()=>({tab,pd:openRid,draft:editing&&$('dlg').open?{...readForm(),isNew:editing.isNew}:null}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
