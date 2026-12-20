@@ -26,6 +26,10 @@ h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.05;margin:0;font-weigh
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);min-height:44px}
 textarea{min-height:70px;resize:vertical}
+[hidden]{display:none!important}
+input[type=checkbox]{width:26px;height:26px;min-height:0;padding:0;margin:0;border:0;flex:none;accent-color:var(--red);background:none}
+input[type=date],input[type=time]{display:block;min-width:0;max-width:100%;text-align:start}
+@supports (-webkit-touch-callout:none){input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;line-height:1.3}input::-webkit-date-and-time-value{text-align:start}}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .wrap{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left))}
 .btn{min-height:44px;border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--red);color:#fff}
@@ -111,14 +115,14 @@ main section{padding-top:18px}
 .src{font-size:13px;color:var(--mut);margin:18px 0}
 
 /* setup */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 14px;align-items:end}
 .grid .full{grid-column:1/-1}
 label{display:block;font-size:14px;font-weight:600}
 label input,label select,label textarea{margin-top:4px;font-weight:400}
 .hint{font-size:13px;color:var(--mut);font-weight:400}
 .msg{min-height:22px;font-size:14px;font-weight:600;color:var(--red);margin:10px 0}
-.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
-.check input{width:22px;height:22px;min-height:0;accent-color:var(--red)}
+.check{display:flex;gap:12px;align-items:center;min-height:48px;font-weight:600;cursor:pointer}
+.check input{margin:0}
 .box{background:var(--soft);border-radius:18px;padding:18px;margin-bottom:16px}
 .box h3{font-size:20px;margin-bottom:10px}
 claude-share{--claude-color:#fff;--claude-background:var(--red);--claude-radius:999px;--claude-height:48px;--claude-font-family:Inter,system-ui,sans-serif}
@@ -260,8 +264,9 @@ dialog::backdrop{background:rgba(20,6,10,.55)}
     <label>Number of days<input type="number" id="s-days" min="1" max="60" inputmode="numeric"></label>
     <label>Dinners out<input type="number" id="s-dinners" min="0" max="60" inputmode="numeric"></label>
     <label>Lunches out<input type="number" id="s-lunches" min="0" max="60" inputmode="numeric"></label>
-    <label>Budget per dinner (kr)<input type="number" id="s-budD" min="0" step="50" inputmode="numeric"><span class="hint">For the whole bill</span></label>
-    <label>Budget per lunch (kr)<input type="number" id="s-budL" min="0" step="50" inputmode="numeric"><span class="hint">For the whole bill</span></label>
+    <label>Dinner budget (kr)<input type="number" id="s-budD" min="0" step="50" inputmode="numeric"></label>
+    <label>Lunch budget (kr)<input type="number" id="s-budL" min="0" step="50" inputmode="numeric"></label>
+    <p class="hint full" style="margin:-4px 0 0">Budgets are for the whole bill, including Graça.</p>
    </div>
    <p class="msg" id="s-msg" role="status"></p>
    <div class="acts"><button class="btn" id="s-save">Save and build my meal plan</button></div>
@@ -296,8 +301,8 @@ dialog::backdrop{background:rgba(20,6,10,.55)}
     <label class="full">Restaurant<select id="m-rid"></select></label>
     <label class="full" id="m-placeL" hidden>Restaurant name<input type="text" id="m-place" placeholder="Where are you eating?" autocomplete="off"></label>
     <label>Time<input type="time" id="m-time"></label>
-    <label class="check" style="align-self:end"><input type="checkbox" id="m-booked">Table booked</label>
-    <label class="full">Budget for this meal (kr)<input type="number" id="m-budget" min="0" step="50" inputmode="numeric"></label>
+    <label>Budget (kr)<input type="number" id="m-budget" min="0" step="50" inputmode="numeric"></label>
+    <label class="check full"><input type="checkbox" id="m-booked">Table booked</label>
     <div class="full" id="m-calc"></div>
    </div>
    <fieldset>
