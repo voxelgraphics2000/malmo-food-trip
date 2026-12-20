@@ -199,11 +199,13 @@ dialog::backdrop{background:rgba(20,6,10,.55)}
 #g-art{position:relative}
 .g-top.photo{background:linear-gradient(180deg,rgba(28,35,68,0) 55%,rgba(28,35,68,.75)),url(photo.jpg) center 14%/cover no-repeat;min-height:50vh;place-items:end center}
 .g-top.photo #g-art svg{width:84px}#g-art svg{width:min(56vw,210px);height:auto;display:block}
+.g-top.shots{min-height:0;padding-bottom:18px}
+.shot{display:block;height:min(38vh,380px);width:auto;max-width:86vw;object-fit:contain;border-radius:22px;border:3px solid rgba(255,255,255,.8);box-shadow:0 14px 34px rgba(0,0,0,.45);background:#fff}
 .g-body{padding:22px 22px 8px;max-width:640px;margin:0 auto;width:100%;flex:1}
 .g-step{color:var(--red);font-weight:700;margin:0 0 6px;font-size:17px}
 #g-title{font-size:32px;margin-bottom:14px}
 #g-text{font-size:20px;line-height:1.5}#g-text p{margin:0 0 14px}#g-text ol{padding-left:26px;margin:0 0 14px}#g-text li{margin-bottom:12px;padding-left:4px}
-.g-nav{padding:10px 22px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%;flex:none}
+.g-nav{padding:12px 22px calc(18px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;width:100%;flex:none;position:sticky;bottom:0;background:var(--bg);box-shadow:0 -10px 16px -8px rgba(28,35,68,.12)}
 .g-btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:10px}
 .big2{min-height:60px;font-size:20px;border-radius:18px}
 .dots{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.dots i{width:10px;height:10px;border-radius:99px;background:var(--line)}.dots i.on{background:var(--red);width:28px}
@@ -722,30 +724,34 @@ const PL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
 const phone=inner=>`<svg viewBox="0 0 160 240"><rect x="12" y="4" width="136" height="232" rx="26" fill="#0d1022" stroke="#fff" stroke-opacity=".7" stroke-width="3"/><rect x="20" y="14" width="120" height="212" rx="18" fill="#f7f8fc"/>${inner}</svg>`;
 const ART=[
  ICON,
- phone(`<circle cx="80" cy="110" r="40" fill="#2f7cf6"/><circle cx="80" cy="110" r="34" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="2 5"/><path d="M80 110l22-22-8 30z" fill="#e9353f"/><path d="M80 110l-22 22 8-30z" fill="#fff"/><text x="80" y="180" text-anchor="middle" font-size="15" font-family="sans-serif" font-weight="700" fill="#1a1d2e">Safari</text>`),
- phone(`<rect x="20" y="186" width="120" height="40" fill="#e9ecf4"/><circle cx="80" cy="204" r="17" fill="#f2c46b"/><g transform="translate(68 192)" stroke="#1a1d2e" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M7 11H5v10h14V11h-2"/></g><circle cx="38" cy="205" r="3" fill="#8a8fa3"/><circle cx="122" cy="205" r="3" fill="#8a8fa3"/><rect x="34" y="40" width="92" height="10" rx="5" fill="#dde1eb"/><rect x="34" y="60" width="70" height="10" rx="5" fill="#dde1eb"/><rect x="34" y="80" width="84" height="10" rx="5" fill="#dde1eb"/>`),
- phone(`<rect x="20" y="70" width="120" height="156" rx="16" fill="#fff"/><g font-family="sans-serif" font-size="11" fill="#1a1d2e"><text x="34" y="98">Copy</text><text x="34" y="126">Add to Favourites</text></g><line x1="30" y1="108" x2="130" y2="108" stroke="#e3e6ef"/><line x1="30" y1="136" x2="130" y2="136" stroke="#e3e6ef"/><rect x="22" y="142" width="116" height="32" rx="10" fill="#f2c46b"/><g transform="translate(28 149)" stroke="#1a1d2e" stroke-width="2" fill="none"><rect x="1" y="1" width="16" height="16" rx="4"/><path d="M9 5v8M5 9h8"/></g><text x="50" y="162" font-family="sans-serif" font-size="9.5" font-weight="700" fill="#1a1d2e">Add to Home Screen</text>`),
- phone(`${[0,1,2,3].map(c=>[0,1,2].map(r=>`<rect x="${32+c*25}" y="${36+r*34}" width="18" height="18" rx="5" fill="#cfd4e2"/>`).join('')).join('')}<rect x="32" y="138" width="30" height="30" rx="8" fill="#d97757"/><circle cx="47" cy="153" r="7" fill="none" stroke="#fff" stroke-width="2.5"/><rect x="28" y="134" width="38" height="38" rx="11" fill="none" stroke="#f2c46b" stroke-width="3"/><text x="47" y="184" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="700" fill="#1a1d2e">Malmö food</text>`),
+ '<img class="shot" src="steps/step1.jpg" alt="Safari with the menu button marked">',
+ '<img class="shot" src="steps/step2.jpg" alt="The menu with Share marked">',
+ '<img class="shot" src="steps/step3.jpg" alt="The share sheet with View More marked">',
+ '<img class="shot" src="steps/step4.jpg" alt="The list with Add to Home Screen marked">',
+ '<img class="shot" src="steps/step5.jpg" alt="The Add to Home Screen page with the Add button marked">',
+ '<img class="shot" src="steps/step6.jpg" alt="The Home Screen with the new Malmö food icon marked">',
  `<svg viewBox="0 0 220 120">${['Plan','Menu','Pay'].map((t,i)=>`<circle cx="${40+i*70}" cy="50" r="28" fill="${['#c21f30','#f2c46b','#ffffff'][i]}"/><text x="${40+i*70}" y="59" text-anchor="middle" font-family="Georgia,serif" font-size="26" font-weight="700" fill="${i?'#1a1d2e':'#fff'}">${i+1}</text><text x="${40+i*70}" y="104" text-anchor="middle" font-family="sans-serif" font-size="14" fill="#fff">${t}</text>`).join('')}</svg>`
 ];
 const STEPS=[
- ['Welcome','Welcome to your Malmö Food Trip',`<p>This app helps you plan your lunches and dinners in Malmö, look at menus and prices, and keep track of what you spend and what Graça owes you.</p><p>First, let me show you how to keep it on your iPhone. It takes one minute.</p>`],
- ['Step 1 of 4','Open it in Safari',`<ol><li>Open the link you were sent in <b>Safari</b>, the app with the blue compass.</li>${inClaude?'<li>If it asks you to sign in to Claude, sign in. You only need to do this once.</li>':'<li>Then follow the next steps to put it on your Home Screen.</li>'}</ol>`],
- ['Step 2 of 4','Tap the Share button',`<p>At the bottom of the screen, tap the Share button <span class="key">${SH}</span>, a square with an arrow pointing up.</p><p>If you don’t see it, tap the three dots <span class="key">•••</span> at the bottom right first, then tap <b>Share</b>.</p>`],
- ['Step 3 of 4','Add to Home Screen',`<ol><li>A list opens. Scroll down a little.</li><li>Tap <span class="key">${PL} Add to Home Screen</span></li><li>Type a name you will recognise, like <b>Malmö food</b>.</li><li>Tap <b>Add</b> at the top right.</li></ol>`],
- ['Step 4 of 4','Open it any time',inClaude?`<p>Now there is a new icon on your Home Screen, next to your other apps. It shows the Claude logo with the name you typed.</p><p><b>Just tap that icon whenever you want to use the app.</b> Everything you type is saved, so your meals are always there.</p>`:`<p>Now there is a new icon on your Home Screen: the plate with the Santa hat, called <b>Malmö food</b>.</p><p><b>Always open the app from that icon.</b> Your meals are saved inside it, on your phone.</p><p>Close Safari now and tap the new icon.</p>`],
+ ['Welcome','Welcome to your Malmö Food Trip',`<p>This app helps you plan your lunches and dinners in Malmö, look at menus and prices, and keep track of what you spend and what Graça owes you.</p><p>First, let me show you how to keep it on your iPhone. It takes one minute. Make sure this page is open in <b>Safari</b>.</p>`],
+ ['Step 1 of 6','Tap the menu button',`<p>In <b>Safari</b> <span class="key"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="10" fill="#2f7cf6"/><path d="M12 12l5-5-2 7z" fill="#e9353f"/><path d="M12 12l-5 5 2-7z" fill="#fff"/></svg></span>, tap the button with three lines <span class="key">☰</span> at the bottom left, next to the address.</p><p style="font-size:17px;color:var(--mut)">See the Share button <span class="key">${SH}</span> there instead? Tap it and go to step 3.</p>`],
+ ['Step 2 of 6','Tap Share',`<p>A menu opens. Tap <span class="key">${SH} Share</span></p>`],
+ ['Step 3 of 6','Tap View More',`<p>At the bottom right, tap <span class="key">⌄ View More</span></p>`],
+ ['Step 4 of 6','Tap Add to Home Screen',`<p>Scroll down a little and tap <span class="key">${PL} Add to Home Screen</span></p>`],
+ ['Step 5 of 6','Tap Add',`<p>Leave the name and the green switch as they are.</p><p>Tap the blue <b>Add</b> at the top right.</p>`],
+ ['Step 6 of 6','Open it from the new icon',inClaude?`<p>A new icon is now on your Home Screen with the name you typed. (Here it may show the Claude logo.)</p><p><b>Tap that icon whenever you want to use the app.</b> Your meals are saved.</p>`:`<p>The plate with the Santa hat is now on your Home Screen.</p><p><b>Always open the app from that icon.</b> Your meals are saved inside it.</p>`],
  ['How it works','Three simple things',`<ol><li><b>Trip setup:</b> your arrival date, how many lunches and dinners, and your budget.</li><li><b>Where to eat:</b> tap <b>Menu and prices</b>, add dishes with <b>+</b>, and see the bill before you go.</li><li><b>After eating:</b> open the meal and type what you paid. If Graça came, tick her box.</li></ol><p>You can see this guide again in Trip setup.</p>`]
 ];
-let gi=0;const ORDER=(!inClaude&&standalone)?[0,5]:[0,1,2,3,4,5];
+let gi=0;const ORDER=(!inClaude&&standalone)?[0,7]:[0,1,2,3,4,5,6,7];
 function drawGuide(){
  const k=ORDER[gi],[st,ti,tx]=STEPS[k];
- $('g-top').classList.toggle('photo',k===0);$('g-art').innerHTML=ART[k];$('g-step').textContent=st;$('g-title').textContent=ti;$('g-text').innerHTML=tx;
+ $('g-top').classList.toggle('photo',k===0);$('g-top').classList.toggle('shots',k>=1&&k<=6);$('g-art').innerHTML=ART[k];$('g-step').textContent=st;$('g-title').textContent=ti;$('g-text').innerHTML=tx;
  $('g-dots').innerHTML=ORDER.map((_,i)=>`<i class="${i===gi?'on':''}"></i>`).join('');
  $('g-back').style.visibility=gi?'visible':'hidden';
  $('g-next').textContent=gi===ORDER.length-1?'Start using the app':k===0?'Show me how':'Next';
  $('g-skip').hidden=gi===ORDER.length-1;$('guide').scrollTop=0;
 }
-function openGuide(){gi=0;$('guide').hidden=false;drawGuide();$('g-next').focus()}
+function openGuide(){for(let i=1;i<=6;i++)(new Image).src='steps/step'+i+'.jpg';gi=0;$('guide').hidden=false;drawGuide();$('g-next').focus()}
 function closeGuide(){$('guide').hidden=true;try{localStorage.setItem('mft-guide-seen','1')}catch(e){}}
 $('g-next').onclick=()=>{if(gi<ORDER.length-1){gi++;drawGuide()}else closeGuide()};
 $('g-back').onclick=()=>{if(gi>0){gi--;drawGuide()}};
